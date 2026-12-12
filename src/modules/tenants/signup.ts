@@ -5,23 +5,15 @@ import { prisma } from "@/lib/prisma";
 import { createAuthToken } from "@/modules/auth/auth-tokens";
 import { sendVerificationEmail } from "@/modules/auth/emails";
 import { emailSchema, passwordSchema } from "@/modules/auth/schemas";
+import { isValidTimezone } from "@/shared/utils/time";
 import { provisionTenant } from "./provision";
-
-const validTimezone = (tz: string) => {
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: tz });
-    return tz.includes("/");
-  } catch {
-    return false;
-  }
-};
 
 export const signupSchema = z.object({
   establishmentName: z.string().trim().min(2).max(80),
   ownerName: z.string().trim().min(2).max(80),
   email: emailSchema,
   password: passwordSchema,
-  timezone: z.string().refine(validTimezone, "Invalid timezone"),
+  timezone: z.string().refine(isValidTimezone, "Invalid timezone"),
 });
 
 export const slugify = (name: string) =>

@@ -5,6 +5,8 @@ import { addDomain, refreshDomain, removeDomain } from "@/modules/domains/servic
 import { pageAuth } from "@/modules/auth/server";
 import { requireWrite } from "@/modules/auth/session";
 import { AppError } from "@/shared/errors/app-error";
+import { runAction } from "@/modules/auth/action";
+import { setLogo, updateSettings } from "@/modules/tenants/settings";
 
 async function guarded(fn: (tenantId: string, userId: string) => Promise<void>, okMessage: string) {
   const auth = await pageAuth();
@@ -29,4 +31,14 @@ export async function verifyDomainAction() {
 
 export async function removeDomainAction() {
   await guarded((tenantId, userId) => removeDomain(tenantId, userId), "removed");
+}
+
+export async function updateSettingsAction(form: FormData) {
+  const fields = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string"));
+  await runAction(["settings.manage"], (ctx) => updateSettings(ctx, fields), () => "/settings?ok=saved", (err) => `/settings?error=${err.code}`);
+}
+
+export async function uploadLogoAction(form: FormData) {
+  const file = form.get("file");
+  await runAction(["settings.manage"], (ctx) => setLogo(ctx, file instanceof Blob ? file : null), () => "/settings?ok=logo", (err) => `/settings?error=${err.code}`);
 }

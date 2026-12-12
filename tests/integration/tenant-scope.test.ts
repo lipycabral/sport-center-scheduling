@@ -82,3 +82,18 @@ describe("tenantDb", () => {
     await expect(tenantDb(a.id).permission.findMany()).rejects.toThrow(/cannot access/);
   });
 });
+
+describe("tenantDb transactions", () => {
+  it("keeps the tenant scope inside interactive transactions", async () => {
+    const a = await createTenant();
+    const b = await createTenant();
+    await createCourt(a.id);
+    const courtB = await createCourt(b.id);
+    const seen = await tenantDb(a.id).$transaction(async (tx) => ({
+      all: await tx.court.findMany(),
+      foreign: await tx.court.findUnique({ where: { id: courtB.id } }),
+    }));
+    expect(seen.all).toHaveLength(1);
+    expect(seen.foreign).toBeNull();
+  });
+});

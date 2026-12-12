@@ -92,11 +92,15 @@ Ordem pensada para provar a integridade das reservas cedo. Tamanhos em dias úte
 - Limite de quadras por plano: planos de exemplo na seed (starter 3, pro 8, ilimitado). O teste não tem limite. A checagem entra na criação de quadra (Fase 4). Valores e preços reais ainda pendentes.
 - Fora desta fase: aceite de termos no cadastro (falta o texto), cobrança.
 
-### Fase 4: Quadras, horários, bloqueios, configurações (4 a 5 dias)
+### Fase 4: Quadras, horários, bloqueios, configurações (4 a 5 dias) [CONCLUÍDA em 2026-12-12]
 - CRUD de quadras com upload ao Supabase Storage. Limite do plano aplicado no cadastro.
 - `court_schedules` por dia da semana e regras por quadra (duração mín/máx, antecedência, limite de dias, buffer).
 - Bloqueios com recusa em conflito, salvo ação explícita (lista as reservas afetadas e cancela com motivo).
 - Tela de configurações e identidade visual pública.
+- Feito: módulo `courts` (criar, editar, excluir com soft delete, horário semanal, imagem, bloqueios) com REST em `/api/v1/courts/*` e `/api/v1/settings*`, e telas `/courts`, `/courts/new`, `/courts/[id]` e `/settings` (dados, regras, logo, cor, domínio). Todas as mutações passam por `requireWrite` e geram `audit_logs`. Quadra nova nasce com agenda seg a dom, 08:00 a 22:00. Exclusão recusada com reservas futuras. Limite de quadras do plano aplicado na criação (`PLAN_LIMIT`).
+- Bloqueio que atinge reservas devolve 409 com a lista; com `cancelAffected` mais motivo e permissão `bookings.cancel`, cancela as reservas, registra `booking_events` e cria o bloqueio na mesma transação, sob `lockCourt` (advisory lock por quadra, a mesma função que a Fase 5 usa ao criar reserva). O conflito usa o horário real da reserva, sem o intervalo entre reservas.
+- Imagens: PNG, JPEG ou WebP até 2 MB, validadas pelos bytes. Driver `local` grava em `.uploads` e serve por `/uploads/*`. Driver `supabase` (`STORAGE_DRIVER=supabase`) sobe por REST com a service role e devolve a URL pública. O driver Supabase foi testado só com `fetch` simulado, falta criar o bucket público `media` e testar de verdade. `bodySizeLimit` das Server Actions subiu para 3 MB.
+- Limites conhecidos: o campo de hora do navegador não mostra 24:00, então um fechamento à meia-noite aparece como 23:59 e vira 23:59 ao salvar. Data e hora dos bloqueios são interpretadas no fuso do estabelecimento.
 
 ### Fase 5: Disponibilidade e reservas admin (6 a 8 dias) [caminho crítico]
 - Módulo `availability`: função pura que recebe funcionamento, schedule da quadra, reservas, bloqueios, buffer e regras, e devolve slots em grade fixa. Cálculo no calendário local do tenant (IANA), convertendo para UTC.

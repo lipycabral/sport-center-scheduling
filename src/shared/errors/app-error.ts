@@ -7,6 +7,7 @@ export type ErrorCode =
   | "VALIDATION_ERROR"
   | "RATE_LIMITED"
   | "SUBSCRIPTION_READ_ONLY"
+  | "PLAN_LIMIT"
   | "INTERNAL";
 
 export class AppError extends Error {
@@ -36,3 +37,4 @@ export const rateLimited = (message = "Too many requests") =>
   new AppError("RATE_LIMITED", 429, message);
 export const readOnly = () =>
   new AppError("SUBSCRIPTION_READ_ONLY", 403, "Subscription expired: the account is read-only");
+export const planLimit = (message: string) => new AppError("PLAN_LIMIT", 403, message);
