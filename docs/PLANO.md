@@ -42,6 +42,12 @@ Base: `docs/PRD.md` v1.2 mais as decisões da seção 1, que prevalecem sobre o 
 | T10 | LGPD | Aviso e aceite na reserva pública, política de privacidade por tenant, exclusão e anonimização de cliente sob pedido |
 | T11 | Observabilidade | Logs JSON, Vercel Observability e Sentry |
 
+## 1.1 Convenções de código
+
+- Todo código em inglês: identificadores, tabelas, colunas, erros, testes, nomes de arquivo e pastas de rota (`bookings`, `courts`, `customers`, `employees`, `calendar`, `reports`, `settings`, `book`), no lugar dos nomes em português do PRD 4.2. Só texto de tela e docs em português.
+- Server-first no Next: Server Components, Server Actions e Route Handlers por padrão. `"use client"` só onde a interação exige (ex.: grade do calendário, seleção de slot), no menor componente folha possível. Sem biblioteca de fetch nem estado global no cliente. Formulários com Server Actions e validação Zod no servidor, React Hook Form só onde a UX pedir.
+- Para usar RHF, o componente do formulário é client. Preferir `<form action>` nativo com `useActionState` e validação no servidor nos formulários simples.
+
 ## 2. Fases
 
 Ordem pensada para provar a integridade das reservas cedo. Tamanhos em dias úteis de 1 dev, só ordem de grandeza.
