@@ -21,6 +21,7 @@ export const PERMISSIONS = {
   "customers.view": "View customers",
   "customers.create": "Create customers",
   "customers.update": "Edit customers",
+  "customers.anonymize": "Anonymize customer personal data",
   "reports.view": "View reports",
   "settings.manage": "Manage establishment settings",
 } as const;
@@ -52,6 +53,7 @@ export const SYSTEM_ROLES = {
       "customers.view",
       "customers.create",
       "customers.update",
+      "customers.anonymize",
       "reports.view",
     ],
   },

@@ -2,9 +2,10 @@ import "dotenv/config";
 import { E2E, OWNER, PLATFORM } from "./credentials";
 import { hashPassword } from "@/infrastructure/security/password";
 import { prisma } from "@/lib/prisma";
-import { provisionTenant } from "@/modules/tenants/provision";
+import { provisionTenant, syncSystemRoles } from "@/modules/tenants/provision";
 
 async function main() {
+  await syncSystemRoles();
   await prisma.rateLimit.deleteMany({ where: { OR: [{ key: { startsWith: "login:" } }, { key: { startsWith: "signup:" } }] } });
   const passwordHash = await hashPassword(E2E.password);
 

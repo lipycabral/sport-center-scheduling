@@ -130,9 +130,14 @@ Ordem pensada para provar a integridade das reservas cedo. Tamanhos em dias úte
 - Decisão técnica: a página `/book/[token]` resolve o tenant pelo token (128 bits), não pelo host, porque o redirect interno de Server Actions do Next faz um fetch com o host da plataforma e a página dava 404.
 - Pendente: e-mail de confirmação ao cliente (quando houver e-mail) fica para quando a conta Resend existir; sem captcha, conforme decisão D13.
 
-### Fase 7: Clientes e funcionários (3 a 4 dias)
+### Fase 7: Clientes e funcionários (3 a 4 dias) [CONCLUÍDA em 2026-12-12]
 - Clientes: lista, busca, histórico, frequência, edição por permissão, anonimização.
 - Funcionários: cadastro com convite (Resend), desativar e reativar, trocar perfil, redefinir senha, último acesso. Gerente não mexe em perfil superior.
+- Feito: módulos `customers` e `employees`, REST em `/api/v1/customers*`, `/employees*` e `/roles`, telas `/customers`, `/customers/[id]` e `/employees`.
+- Clientes: lista com busca (nome, e-mail, telefone) e paginação, cadastro, edição, histórico de reservas, duplicidade de telefone devolve 409. Anonimização LGPD com a nova permissão `customers.anonymize` (Super Admin e Gerente): apaga nome, telefone e e-mail, mantém as reservas, libera o telefone, recusa com reservas futuras confirmadas. Migration `customer_anonymization` relaxa o CHECK do telefone só para anonimizados.
+- Funcionários: convite por e-mail (token de 7 dias, define a senha em `/set-password`), reenvio enquanto pendente, troca de papel, desativar e reativar. Desativar revoga os refresh tokens na hora e `authenticate` já recusa usuário inativo. Regras: não se desativa nem muda o próprio papel, nunca fica sem Super Admin ativo (advisory lock por tenant, testado com dois admins se rebaixando ao mesmo tempo), só atribui papel com permissões que o convidante também tem.
+- Ao deployar com permissões novas, rodar o seed (`syncSystemRoles`) para acrescentá-las aos papéis de tenants existentes. O seed do e2e já faz isso.
+- Fora de escopo, por decisão minha: papéis personalizados (`roles.manage`); só os 3 papéis de sistema.
 
 ### Fase 8: Calendário (5 a 6 dias)
 - Visões mensal, semanal e diária, filtros por quadra e status.
