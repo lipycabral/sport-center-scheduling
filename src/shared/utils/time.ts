@@ -47,3 +47,20 @@ export function isValidTimezone(tz: string): boolean {
     return false;
   }
 }
+
+export const localDateOf = (instant: Date, timeZone: string) => utcToLocalInput(instant, timeZone).slice(0, 10);
+
+export function addDays(date: string, days: number): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+export const weekdayOf = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay();
+
+export function localMinuteToUtc(date: string, minute: number, timeZone: string): Date {
+  const [y, m, d] = date.split("-").map(Number);
+  const wall = new Date(Date.UTC(y, m - 1, d, 0, minute)).toISOString().slice(0, 16);
+  return localToUtc(wall, timeZone)!;
+}
+
+export const isLocalDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));

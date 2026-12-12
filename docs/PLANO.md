@@ -102,7 +102,7 @@ Ordem pensada para provar a integridade das reservas cedo. Tamanhos em dias úte
 - Imagens: PNG, JPEG ou WebP até 2 MB, validadas pelos bytes. Driver `local` grava em `.uploads` e serve por `/uploads/*`. Driver `supabase` (`STORAGE_DRIVER=supabase`) sobe por REST com a service role e devolve a URL pública. O driver Supabase foi testado só com `fetch` simulado, falta criar o bucket público `media` e testar de verdade. `bodySizeLimit` das Server Actions subiu para 3 MB.
 - Limites conhecidos: o campo de hora do navegador não mostra 24:00, então um fechamento à meia-noite aparece como 23:59 e vira 23:59 ao salvar. Data e hora dos bloqueios são interpretadas no fuso do estabelecimento.
 
-### Fase 5: Disponibilidade e reservas admin (6 a 8 dias) [caminho crítico]
+### Fase 5: Disponibilidade e reservas admin (6 a 8 dias) [caminho crítico] [CONCLUÍDA em 2026-12-12]
 - Módulo `availability`: função pura que recebe funcionamento, schedule da quadra, reservas, bloqueios, buffer e regras, e devolve slots em grade fixa. Cálculo no calendário local do tenant (IANA), convertendo para UTC.
 - Testes obrigatórios: virada de dia, DST, buffer, bloqueio parcial, cancelamento liberando slot, antecedência e limite de dias.
 - Módulo `bookings`: criar, editar, cancelar (motivo, aviso mínimo, marca tardio), mudar status, backdate. Transação, advisory lock, revalidação, violação de EXCLUDE vira HTTP 409.
@@ -111,6 +111,12 @@ Ordem pensada para provar a integridade das reservas cedo. Tamanhos em dias úte
 - Endpoints de disponibilidade e CRUD. Tela de Reservas com criação manual.
 - Job de COMPLETED automático.
 - Pronto quando: 50 requisições simultâneas ao mesmo slot criam exatamente 1 reserva.
+
+- Feito: `availability/engine.ts` (função pura: grade fixa pela duração padrão, buffer nos dois lados, bloqueios, antecedência mínima e prazo máximo por quadra ou padrão, fuso e horário de verão, fechamento à meia-noite), `availability/service.ts`, `bookings/service.ts` (criar, editar, cancelar, status, listar com filtros e paginação, job de conclusão), `customers/resolve.ts` (cliente por telefone normalizado).
+- Concorrência: `lockCourt` mais a EXCLUDE do banco; 50 requisições simultâneas ao mesmo horário geram 1 reserva e 49 respostas 409 (teste de integração). Reserva guarda o `buffer_minutes` da quadra no momento da criação.
+- Regras do painel: ignora antecedência mínima e prazo máximo; passado só com `bookings.backdate`; cancelar depois do prazo de aviso exige `bookings.cancel_late` (nova permissão, só SUPER_ADMIN e MANAGER) e marca `cancelled_late`. Valor recalculado ao mudar duração ou quadra, salvo valor informado. `syncSystemRoles` (no seed) acrescenta permissões novas aos papéis de sistema de tenants existentes.
+- REST: `/api/v1/bookings` (GET, POST), `/bookings/[id]` (GET, PATCH), `/bookings/[id]/cancel`, `/bookings/[id]/status`, `/availability?date=`, `/courts/[id]/availability?date=`, `/jobs/bookings` (cron de hora em hora, e também no job diário). Telas `/bookings`, `/bookings/new`, `/bookings/[id]`.
+- Pendente: o campo `publicToken` só é usado na Fase 6; a listagem não o expõe.
 
 ### Fase 6: Página pública (4 a 5 dias)
 - Fluxo de 5 etapas, mobile first, servido no domínio do tenant.

@@ -1,10 +1,10 @@
 import "dotenv/config";
 import argon2 from "argon2";
 import { prisma } from "../src/lib/prisma";
-import { provisionTenant, syncPermissions } from "../src/modules/tenants/provision";
+import { provisionTenant, syncSystemRoles } from "../src/modules/tenants/provision";
 
 async function main() {
-  await syncPermissions();
+  await syncSystemRoles();
 
   for (const [code, name, maxCourts] of [["starter", "Starter", 3], ["pro", "Pro", 8], ["unlimited", "Ilimitado", null]] as const) {
     await prisma.plan.upsert({ where: { code }, create: { code, name, maxCourts }, update: {} });

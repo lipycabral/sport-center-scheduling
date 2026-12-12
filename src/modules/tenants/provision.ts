@@ -56,3 +56,19 @@ export async function provisionTenant(input: ProvisionInput) {
     return { tenant, roles, owner };
   });
 }
+
+export async function syncSystemRoles() {
+  await syncPermissions();
+  const idByCode = new Map((await prisma.permission.findMany()).map((p) => [p.code, p.id]));
+  const roles = await prisma.role.findMany({ where: { isSystem: true, systemKey: { not: null } }, include: { permissions: true } });
+  for (const role of roles) {
+    const def = SYSTEM_ROLES[role.systemKey as SystemRoleKey];
+    if (!def) continue;
+    const wanted = new Set(def.permissions.map((c) => idByCode.get(c)!));
+    const have = new Set(role.permissions.map((p) => p.permissionId));
+    const missing = [...wanted].filter((id) => !have.has(id));
+    if (missing.length > 0) {
+      await prisma.rolePermission.createMany({ data: missing.map((permissionId) => ({ roleId: role.id, permissionId })) });
+    }
+  }
+}
