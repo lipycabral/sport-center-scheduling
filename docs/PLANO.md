@@ -139,11 +139,15 @@ Ordem pensada para provar a integridade das reservas cedo. Tamanhos em dias úte
 - Ao deployar com permissões novas, rodar o seed (`syncSystemRoles`) para acrescentá-las aos papéis de tenants existentes. O seed do e2e já faz isso.
 - Fora de escopo, por decisão minha: papéis personalizados (`roles.manage`); só os 3 papéis de sistema.
 
-### Fase 8: Calendário (5 a 6 dias)
+### Fase 8: Calendário (5 a 6 dias) [CONCLUÍDA em 2026-12-12]
 - Visões mensal, semanal e diária, filtros por quadra e status.
 - Mensal com contagem, ocupação, horários livres, clique expande o dia.
 - Criar, editar e cancelar reutilizando `bookings`. Conflito vem do 409.
 - Uma query agregada por visão, não por dia.
+- Feito: `calendar/grid.ts` (grade pura de 30 em 30 minutos com células livres, fechadas e itens com rowSpan, mais estatísticas do dia) e `calendar/service.ts` (uma consulta de reservas e uma de bloqueios por visão). Tela `/calendar` sem JavaScript no cliente: dia (uma coluna por quadra), semana (7 dias de uma quadra, a primeira por padrão) e mês (reservas, ocupação e horas livres por dia, clique abre o dia). Filtros por quadra e status; canceladas ficam ocultas até filtrar por Cancelada. Navegação anterior, próximo e hoje pela URL.
+- Clique em célula livre abre `/bookings/new` já com quadra, data e hora; clique na reserva abre `/bookings/[id]` (editar e cancelar reaproveitam `bookings`, e o 409 vem de lá); clique no bloqueio abre a quadra. Atendente sem `bookings.create` vê as células livres sem link.
+- Ocupação = minutos reservados / (minutos abertos menos bloqueios), como no PRD.
+- Limite conhecido: a grade tem linhas fixas de 30 min, então reservas que não começam em hora cheia ou meia hora ocupam a linha inteira; o horário correto aparece no texto.
 
 ### Fase 9: Dashboard e relatórios (4 a 5 dias)
 - KPIs e gráficos do 6.1 com filtros. Ocupação = horas reservadas / horas disponíveis, excluindo bloqueios.

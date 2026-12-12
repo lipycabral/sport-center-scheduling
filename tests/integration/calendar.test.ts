@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import { createBooking, cancelBooking } from "@/modules/bookings/service";
+import { buildGrid } from "@/modules/calendar/grid";
+import { getCalendar } from "@/modules/calendar/service";
+import { createBlock, createCourt } from "@/modules/courts/service";
+import { localToUtc } from "@/shared/utils/time";
+import { staffSession } from "../support/session";
+
+const TZ = "America/Manaus";
+const at = (local: string) => localToUtc(local, TZ)!;
+const phone = () => `(68) 9${String(Math.floor(10000000 + Math.random() * 89999999))}`;
+const courtInput = (name: string) => ({ name, sportType: "futsal", hourlyPrice: "100", defaultDurationMinutes: 60, minDurationMinutes: 60, maxDurationMinutes: 120, bufferMinutes: 0, status: "ACTIVE" });
+
+async function setup() {
+  const s = await staffSession("SUPER_ADMIN");
+  const a = await createCourt(s.write("courts.create"), courtInput("Alfa"));
+  const b = await createCourt(s.write("courts.create"), courtInput("Beta"));
+  const book = (courtId: string, local: string, name = "Cliente Um") =>
+    createBooking(s.write("bookings.create"), { courtId, startAt: at(local).toISOString(), durationMinutes: 60, customer: { name, phone: phone() } });
+  return { s, a, b, book, view: s.write("calendar.view") };
+}
+
+describe("getCalendar", () => {
+  it("day view has one column per active court with bookings and blocks placed in local minutes", async () => {
+    const { s, a, b, book, view } = await setup();
+    await book(a.id, "2031-06-10T09:00", "Ana Souza");
+    await createBlock(s.write("blocks.manage"), b.id, { startAt: at("2031-06-10T10:00"), endAt: at("2031-06-10T12:00"), reason: "MAINTENANCE" });
+    const cal = await getCalendar(view, { view: "day", date: "2031-06-10" });
+    expect(cal.columns.map((c) => c.label)).toEqual(["Alfa", "Beta"]);
+    expect(cal.columns[0].items).toMatchObject([{ kind: "booking", startMin: 540, endMin: 600, label: "Ana Souza", status: "CONFIRMED" }]);
+    expect(cal.columns[1].items).toMatchObject([{ kind: "block", startMin: 600, endMin: 720 }]);
+    const grid = buildGrid(cal.columns);
+    expect(grid.cells[(540 - grid.rows[0]) / 30][0]).toMatchObject({ kind: "item", rowSpan: 2 });
+  });
+
+  it("hides cancelled bookings by default and shows them with the status filter", async () => {
+    const { a, book, s, view } = await setup();
+    const b = await book(a.id, "2031-06-10T09:00");
+    await book(a.id, "2031-06-10T11:00");
+    await cancelBooking(s.write("bookings.cancel"), b.id, { reason: "teste" });
+    expect((await getCalendar(view, { date: "2031-06-10" })).columns[0].items).toHaveLength(1);
+    const cancelled = await getCalendar(view, { date: "2031-06-10", status: "CANCELLED" });
+    expect(cancelled.columns[0].items.map((i) => i.status)).toEqual(["CANCELLED"]);
+  });
+
+  it("week view shows seven days of one court, defaulting to the first", async () => {
+    const { a, b, book, view } = await setup();
+    await book(b.id, "2031-06-11T09:00");
+    const cal = await getCalendar(view, { view: "week", date: "2031-06-10" });
+    expect(cal.court?.id).toBe(a.id);
+    expect(cal.columns.map((c) => c.date)).toEqual(["2031-06-08", "2031-06-09", "2031-06-10", "2031-06-11", "2031-06-12", "2031-06-13", "2031-06-14"]);
+    const beta = await getCalendar(view, { view: "week", date: "2031-06-10", courtId: b.id });
+    expect(beta.columns[3].items).toHaveLength(1);
+  });
+
+  it("month view aggregates per day in one pass", async () => {
+    const { a, book, view } = await setup();
+    await book(a.id, "2031-06-10T09:00");
+    await book(a.id, "2031-06-10T10:00");
+    const cal = await getCalendar(view, { view: "month", date: "2031-06-20" });
+    expect(cal.days).toHaveLength(30);
+    const day = cal.days.find((d) => d.date === "2031-06-10")!;
+    expect(day.stats).toMatchObject({ bookings: 2, bookedMinutes: 120, availableMinutes: 2 * 840 });
+    expect(cal.days.find((d) => d.date === "2031-06-11")!.stats.bookings).toBe(0);
+  });
+
+  it("does not leak other tenants and validates input", async () => {
+    const mine = await setup();
+    const other = await setup();
+    await other.book(other.a.id, "2031-06-10T09:00");
+    const cal = await getCalendar(mine.view, { date: "2031-06-10" });
+    expect(cal.columns.flatMap((c) => c.items)).toHaveLength(0);
+    await expect(getCalendar(mine.view, { courtId: other.a.id })).rejects.toMatchObject({ status: 404 });
+    await expect(getCalendar(mine.view, { date: "nope" })).rejects.toMatchObject({ status: 422 });
+    await expect(getCalendar(mine.view, { view: "year" })).rejects.toMatchObject({ status: 422 });
+  });
+});

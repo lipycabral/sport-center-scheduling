@@ -14,7 +14,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
   if (!auth.permissions.has("bookings.create")) redirect("/bookings");
   const ctx = requirePermission(auth, "bookings.create");
   const courts = (await listCourts(ctx)).filter((c) => c.status === "ACTIVE");
-  const { error } = await searchParams;
+  const { error, courtId, date, time } = await searchParams;
 
   return (
     <div className="flex max-w-xl flex-col gap-4">
@@ -24,7 +24,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
         <p className="text-sm">Cadastre uma quadra ativa antes de reservar.</p>
       ) : (
         <form action={createBookingAction} className="flex flex-col gap-4">
-          <BookingFields courts={courts} timezone={ctx.timezone ?? "America/Sao_Paulo"} />
+          <BookingFields courts={courts} timezone={ctx.timezone ?? "America/Sao_Paulo"} defaults={{ courtId, date, time }} />
           <fieldset className="flex flex-col gap-2 rounded border p-3">
             <legend className="px-1 text-sm font-medium">Cliente</legend>
             <label className="flex flex-col gap-1 text-sm">Nome
