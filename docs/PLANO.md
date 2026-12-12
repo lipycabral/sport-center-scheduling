@@ -80,13 +80,17 @@ Ordem pensada para provar a integridade das reservas cedo. Tamanhos em dias úte
 - `cacheComponents` do Next foi desligado: o app é quase todo dinâmico e a opção exigia Suspense em cada leitura de cookie ou searchParams. E2E roda contra o build de produção, porque o overlay do `next dev` intercepta cliques.
 - Páginas do menu ainda sem tela mostram um placeholder (`(admin)/[section]`), que cada fase seguinte substitui.
 
-### Fase 3: Plataforma, cadastro, domínio e trial (6 a 8 dias)
+### Fase 3: Plataforma, cadastro, domínio e trial (6 a 8 dias) [CONCLUÍDA em 2026-12-12]
 - Auto cadastro: dono, estabelecimento, timezone, e-mail verificado, cria tenant, perfis e Super Admin, inicia trial de 14 dias.
 - Domínio próprio: cadastro em Configurações, Vercel Domains API, instruções DNS, verificação periódica, estados (pendente, ativo, erro).
 - Middleware de host: resolve tenant pelo domínio ativo. Host desconhecido ou suspenso retorna 404.
 - Painel de Plataforma mínimo: listar tenants, trocar plano, definir `valid_until`, suspender.
 - Regras de assinatura num único módulo: trial, carência de 5 dias, modo leitura, limite de quadras por plano. Avisos por e-mail antes de vencer. Job diário.
 - Pronto quando: tenant em modo leitura não consegue criar nem editar, mas exporta, e a página pública responde suspensa.
+- Feito: `/signup` (e `POST /api/v1/auth/signup`) cria tenant, trial de 14 dias, perfis e dono não verificado. E-mail já cadastrado devolve a mesma resposta e não cria nada. Domínio em Configurações (`/settings`), um por tenant, com provider Vercel (testado com fetch simulado) e provider `fake` para dev (`DOMAIN_PROVIDER`). Em `proxy.ts`, host que não é o da plataforma só serve `/book` e `/api/v1/public/*`, o resto responde 404; `/book` resolve o tenant pelo host, sem consulta ao banco no proxy. Estados de acesso em `modules/subscriptions/access.ts`: TRIAL ou ACTIVE, GRACE (5 dias, tudo funciona com aviso), READ_ONLY (só leitura, página pública suspensa). `requireWrite(ctx, ...perms)` é o guard para toda mutação de tenant (Fases 4 em diante). Painel de plataforma em `/platform` (conta, assinatura, plano, validade, fim do teste), com auditoria. Avisos por e-mail (faltam 3 dias, carência, leitura) enviados uma vez por vencimento, deduplicados em `audit_logs`.
+- Jobs em `vercel.json` com alvo `path` e `CRON_SECRET`: domínios a cada 15 min e manutenção diária (avisos e limpeza de `rate_limits`). O alvo `function` privado, recomendado pela Vercel, não pôde ser validado sem deploy. Trocar depois do primeiro deploy.
+- Limite de quadras por plano: planos de exemplo na seed (starter 3, pro 8, ilimitado). O teste não tem limite. A checagem entra na criação de quadra (Fase 4). Valores e preços reais ainda pendentes.
+- Fora desta fase: aceite de termos no cadastro (falta o texto), cobrança.
 
 ### Fase 4: Quadras, horários, bloqueios, configurações (4 a 5 dias)
 - CRUD de quadras com upload ao Supabase Storage. Limite do plano aplicado no cadastro.

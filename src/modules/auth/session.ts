@@ -1,12 +1,13 @@
 import { tenantDb } from "@/infrastructure/database/tenant-db";
 import { verifyToken } from "@/infrastructure/security/jwt";
 import { prisma } from "@/lib/prisma";
-import { forbidden, unauthorized } from "@/shared/errors/app-error";
+import { accessState, type AccessState } from "@/modules/subscriptions/access";
+import { forbidden, readOnly, unauthorized } from "@/shared/errors/app-error";
 import { readCookie } from "@/shared/http/request";
 import type { PermissionCode } from "./permissions";
 
-export const ACCESS_COOKIE = "access_token";
-export const REFRESH_COOKIE = "refresh_token";
+export { ACCESS_COOKIE, REFRESH_COOKIE } from "./cookie-names";
+import { ACCESS_COOKIE } from "./cookie-names";
 
 export type AuthContext = {
   userId: string;
@@ -15,6 +16,8 @@ export type AuthContext = {
   tenantId: string | null;
   isPlatformAdmin: boolean;
   permissions: ReadonlySet<string>;
+  timezone: string | null;
+  access: AccessState | null;
 };
 
 export async function authenticate(accessToken: string | undefined): Promise<AuthContext> {
@@ -24,7 +27,7 @@ export async function authenticate(accessToken: string | undefined): Promise<Aut
   const user = await prisma.user.findUnique({
     where: { id: payload.sub },
     include: {
-      tenant: { select: { status: true } },
+      tenant: { select: { status: true, timezone: true, subscription: true } },
       role: { include: { permissions: { include: { permission: { select: { code: true } } } } } },
     },
   });
@@ -37,6 +40,8 @@ export async function authenticate(accessToken: string | undefined): Promise<Aut
     tenantId: user.tenantId,
     isPlatformAdmin: user.isPlatformAdmin,
     permissions: new Set(user.role?.permissions.map((p) => p.permission.code) ?? []),
+    timezone: user.tenant?.timezone ?? null,
+    access: user.tenant?.subscription ? accessState(user.tenant.subscription) : null,
   };
 }
 
@@ -52,6 +57,12 @@ export function requirePermission(ctx: AuthContext, ...codes: PermissionCode[]):
   if (!ctx.tenantId) throw forbidden();
   if (!codes.every((c) => ctx.permissions.has(c))) throw forbidden();
   return { ...ctx, tenantId: ctx.tenantId, db: tenantDb(ctx.tenantId) };
+}
+
+export function requireWrite(ctx: AuthContext, ...codes: PermissionCode[]): TenantContext {
+  const tenantCtx = requirePermission(ctx, ...codes);
+  if (!ctx.access?.canWrite) throw readOnly();
+  return tenantCtx;
 }
 
 export function requirePlatformAdmin(ctx: AuthContext) {

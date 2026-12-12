@@ -6,6 +6,7 @@ export type ErrorCode =
   | "CONFLICT"
   | "VALIDATION_ERROR"
   | "RATE_LIMITED"
+  | "SUBSCRIPTION_READ_ONLY"
   | "INTERNAL";
 
 export class AppError extends Error {
@@ -33,3 +34,5 @@ export const validationError = (details: unknown) =>
   new AppError("VALIDATION_ERROR", 422, "Validation failed", details);
 export const rateLimited = (message = "Too many requests") =>
   new AppError("RATE_LIMITED", 429, message);
+export const readOnly = () =>
+  new AppError("SUBSCRIPTION_READ_ONLY", 403, "Subscription expired: the account is read-only");

@@ -4,6 +4,8 @@ import { pageAuth } from "@/modules/auth/server";
 import { MENU } from "@/shared/constants/menu";
 import { logoutAction } from "../(auth)/actions";
 
+const fmt = (d: Date, tz: string | null) => d.toLocaleDateString("pt-BR", { timeZone: tz ?? "America/Sao_Paulo" });
+
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const auth = await pageAuth();
   const items = MENU.filter((m) => auth.permissions.has(m.permission));
@@ -22,7 +24,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Button type="submit" variant="outline" size="sm">Sair</Button>
         </form>
       </aside>
-      <main className="flex-1 p-6">{children}</main>
+      <main className="flex-1 p-6">
+        {auth.access && auth.access.phase !== "ACTIVE" && (
+          <p className="mb-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm">
+            {auth.access.phase === "TRIAL" && `Período de teste até ${fmt(auth.access.expiresAt!, auth.timezone)}.`}
+            {auth.access.phase === "GRACE" &&
+              `Acesso vencido em ${fmt(auth.access.expiresAt!, auth.timezone)}. Carência até ${fmt(auth.access.graceEndsAt!, auth.timezone)}, depois o painel fica somente leitura.`}
+            {auth.access.phase === "READ_ONLY" && "Painel em modo leitura. Seus dados estão preservados. Fale com a gente para liberar o plano."}
+          </p>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

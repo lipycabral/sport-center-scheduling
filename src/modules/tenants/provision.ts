@@ -14,6 +14,7 @@ type ProvisionInput = {
   slug: string;
   timezone: string;
   trialDays?: number;
+  owner?: { name: string; email: string; passwordHash: string };
 };
 
 export async function provisionTenant(input: ProvisionInput) {
@@ -47,6 +48,11 @@ export async function provisionTenant(input: ProvisionInput) {
       });
       roles[key] = role.id;
     }
-    return { tenant, roles };
+    const owner = input.owner
+      ? await tx.user.create({
+          data: { tenantId: tenant.id, roleId: roles.SUPER_ADMIN, ...input.owner },
+        })
+      : null;
+    return { tenant, roles, owner };
   });
 }

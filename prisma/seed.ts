@@ -6,6 +6,10 @@ import { provisionTenant, syncPermissions } from "../src/modules/tenants/provisi
 async function main() {
   await syncPermissions();
 
+  for (const [code, name, maxCourts] of [["starter", "Starter", 3], ["pro", "Pro", 8], ["unlimited", "Ilimitado", null]] as const) {
+    await prisma.plan.upsert({ where: { code }, create: { code, name, maxCourts }, update: {} });
+  }
+
   const email = process.env.PLATFORM_ADMIN_EMAIL;
   const password = process.env.PLATFORM_ADMIN_PASSWORD;
   if (email && password) {

@@ -15,6 +15,7 @@ export default defineConfig({
       JWT_PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }) as string,
       JWT_PUBLIC_KEY: publicKey.export({ type: "spki", format: "pem" }) as string,
       EMAIL_TRANSPORT: "memory",
+      CRON_SECRET: "test-cron-secret-123456",
     },
     testTimeout: 20_000,
   },

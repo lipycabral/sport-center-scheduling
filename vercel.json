@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "domains-refresh": { "schedule": "*/15 * * * *", "path": "/api/v1/jobs/domains", "requestMethod": "GET" },
+    "daily-maintenance": { "schedule": "0 7 * * *", "path": "/api/v1/jobs/daily", "requestMethod": "GET" }
+  }
+}

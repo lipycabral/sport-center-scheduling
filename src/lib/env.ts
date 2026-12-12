@@ -13,6 +13,11 @@ const schema = z.object({
   EMAIL_TRANSPORT: z.enum(["log", "resend", "memory"]).default("log"),
   EMAIL_FROM: z.string().default("Sport Center <no-reply@localhost>"),
   RESEND_API_KEY: z.string().optional(),
+  CRON_SECRET: z.string().min(16).optional(),
+  DOMAIN_PROVIDER: z.enum(["vercel", "fake"]).default("fake"),
+  VERCEL_API_TOKEN: z.string().optional(),
+  VERCEL_PROJECT_ID: z.string().optional(),
+  VERCEL_TEAM_ID: z.string().optional(),
 });
 
 let cached: z.infer<typeof schema> | undefined;

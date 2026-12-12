@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { forgotPasswordSchema, loginSchema, setPasswordSchema, tokenSchema } from "@/modules/auth/schemas";
 import { login, logout, requestPasswordReset, setPassword, verifyEmail } from "@/modules/auth/service";
+import { registerTenant } from "@/modules/tenants/signup";
 import { clearAuthCookies, safeNext, setAuthCookies } from "@/modules/auth/server";
 import { REFRESH_COOKIE } from "@/modules/auth/session";
 import { AppError } from "@/shared/errors/app-error";
@@ -75,5 +76,24 @@ export async function verifyEmailAction(form: FormData) {
     async () => verifyEmail(tokenSchema.parse({ token: field(form, "token") }).token),
     (code) => `/verify-email?error=${code}`,
     "/login?verified=1",
+  );
+}
+
+export async function signupAction(form: FormData) {
+  await run(
+    async () => {
+      await registerTenant(
+        {
+          establishmentName: field(form, "establishmentName"),
+          ownerName: field(form, "ownerName"),
+          email: field(form, "email"),
+          password: field(form, "password"),
+          timezone: field(form, "timezone"),
+        },
+        await meta(),
+      );
+    },
+    (code) => `/signup?error=${code}`,
+    "/signup?done=1",
   );
 }
