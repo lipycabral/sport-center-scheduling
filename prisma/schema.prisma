@@ -6,3 +6,443 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+
+  @@map("tenant_status")
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  SUSPENDED
+
+  @@map("subscription_status")
+}
+
+enum DomainStatus {
+  PENDING
+  ACTIVE
+  ERROR
+
+  @@map("domain_status")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+
+  @@map("user_status")
+}
+
+enum CourtStatus {
+  ACTIVE
+  INACTIVE
+
+  @@map("court_status")
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+
+  @@map("booking_status")
+}
+
+enum BookingSource {
+  PUBLIC
+  ADMIN
+
+  @@map("booking_source")
+}
+
+enum BlockReason {
+  MAINTENANCE
+  PRIVATE_EVENT
+  UNAVAILABLE
+  INTERNAL_USE
+
+  @@map("block_reason")
+}
+
+enum BookingEventType {
+  CREATED
+  UPDATED
+  CANCELLED
+  STATUS_CHANGED
+
+  @@map("booking_event_type")
+}
+
+enum AuthTokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+  INVITE
+
+  @@map("auth_token_type")
+}
+
+model Tenant {
+  id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  slug      String       @unique
+  logoUrl   String?      @map("logo_url")
+  phone     String?
+  email     String?
+  address   String?
+  timezone  String
+  status    TenantStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  domains      TenantDomain[]
+  settings     TenantSettings?
+  subscription TenantSubscription?
+  roles        Role[]
+  users        User[]
+  courts       Court[]
+  customers    Customer[]
+  bookings     Booking[]
+  schedules    CourtSchedule[]
+  blocks       CourtBlock[]
+  events       BookingEvent[]
+  auditLogs    AuditLog[]
+
+  @@map("tenants")
+}
+
+model TenantDomain {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String       @map("tenant_id") @db.Uuid
+  domain     String       @unique
+  status     DomainStatus @default(PENDING)
+  verifiedAt DateTime?    @map("verified_at") @db.Timestamptz(6)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId])
+  @@map("tenant_domains")
+}
+
+model Plan {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code         String   @unique
+  name         String
+  maxCourts    Int?     @map("max_courts")
+  priceMonthly Decimal? @map("price_monthly") @db.Decimal(10, 2)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  subscriptions TenantSubscription[]
+
+  @@map("plans")
+}
+
+model TenantSubscription {
+  id          String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String             @unique @map("tenant_id") @db.Uuid
+  planId      String?            @map("plan_id") @db.Uuid
+  status      SubscriptionStatus @default(TRIALING)
+  trialEndsAt DateTime           @map("trial_ends_at") @db.Timestamptz(6)
+  validUntil  DateTime?          @map("valid_until") @db.Timestamptz(6)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  plan   Plan?  @relation(fields: [planId], references: [id])
+
+  @@map("tenant_subscriptions")
+}
+
+model TenantSettings {
+  id                        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId                  String   @unique @map("tenant_id") @db.Uuid
+  description               String?
+  minAdvanceMinutes         Int      @default(60) @map("min_advance_minutes")
+  maxAdvanceDays            Int      @default(30) @map("max_advance_days")
+  cancellationPolicy        String?  @map("cancellation_policy")
+  cancellationNoticeHours   Int      @default(0) @map("cancellation_notice_hours")
+  maxActiveBookingsPerPhone Int      @default(3) @map("max_active_bookings_per_phone")
+  privacyPolicy             String?  @map("privacy_policy")
+  publicTheme               Json     @default("{}") @map("public_theme")
+  updatedAt                 DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@map("tenant_settings")
+}
+
+model Permission {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String @unique
+  description String
+
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model Role {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  systemKey   String?  @map("system_key")
+  name        String
+  description String?
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant      Tenant           @relation(fields: [tenantId], references: [id])
+  permissions RolePermission[]
+  users       User[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, name])
+  @@unique([tenantId, systemKey])
+  @@map("roles")
+}
+
+model RolePermission {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id])
+
+  @@unique([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model User {
+  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String?    @map("tenant_id") @db.Uuid
+  name            String
+  email           String     @unique
+  phone           String?
+  passwordHash    String?    @map("password_hash")
+  roleId          String?    @map("role_id") @db.Uuid
+  status          UserStatus @default(ACTIVE)
+  isPlatformAdmin Boolean    @default(false) @map("is_platform_admin")
+  emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(6)
+  lastLoginAt     DateTime?  @map("last_login_at") @db.Timestamptz(6)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant        Tenant?        @relation(fields: [tenantId], references: [id])
+  role          Role?          @relation(fields: [tenantId, roleId], references: [tenantId, id])
+  refreshTokens RefreshToken[]
+  authTokens    AuthToken[]
+  bookings      Booking[]
+  blocks        CourtBlock[]
+  events        BookingEvent[]
+  auditLogs     AuditLog[]
+
+  @@index([tenantId])
+  @@map("users")
+}
+
+model RefreshToken {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  familyId     String    @map("family_id") @db.Uuid
+  tokenHash    String    @unique @map("token_hash")
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(6)
+  replacedById String?   @map("replaced_by_id") @db.Uuid
+  userAgent    String?   @map("user_agent")
+  ip           String?
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model AuthToken {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String        @map("user_id") @db.Uuid
+  type      AuthTokenType
+  tokenHash String        @unique @map("token_hash")
+  expiresAt DateTime      @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime?     @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@map("auth_tokens")
+}
+
+model Court {
+  id                     String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId               String      @map("tenant_id") @db.Uuid
+  name                   String
+  description            String?
+  sportType              String      @map("sport_type")
+  imageUrl               String?     @map("image_url")
+  capacity               Int?
+  hourlyPrice            Decimal     @map("hourly_price") @db.Decimal(10, 2)
+  defaultDurationMinutes Int         @default(60) @map("default_duration_minutes")
+  minDurationMinutes     Int         @default(60) @map("min_duration_minutes")
+  maxDurationMinutes     Int         @default(120) @map("max_duration_minutes")
+  bufferMinutes          Int         @default(0) @map("buffer_minutes")
+  minAdvanceMinutes      Int?        @map("min_advance_minutes")
+  maxAdvanceDays         Int?        @map("max_advance_days")
+  status                 CourtStatus @default(ACTIVE)
+  deletedAt              DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant    Tenant          @relation(fields: [tenantId], references: [id])
+  schedules CourtSchedule[]
+  blocks    CourtBlock[]
+  bookings  Booking[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, status])
+  @@map("courts")
+}
+
+model Customer {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  name            String
+  phone           String
+  phoneNormalized String    @map("phone_normalized")
+  email           String?
+  anonymizedAt    DateTime? @map("anonymized_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id])
+  bookings Booking[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, phoneNormalized])
+  @@index([tenantId, name])
+  @@map("customers")
+}
+
+model Booking {
+  id                 String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId           String                    @map("tenant_id") @db.Uuid
+  courtId            String                    @map("court_id") @db.Uuid
+  customerId         String                    @map("customer_id") @db.Uuid
+  startAt            DateTime                  @map("start_at") @db.Timestamptz(6)
+  endAt              DateTime                  @map("end_at") @db.Timestamptz(6)
+  bufferMinutes      Int                       @default(0) @map("buffer_minutes")
+  occupiedRange      Unsupported("tstzrange")? @map("occupied_range")
+  status             BookingStatus             @default(CONFIRMED)
+  totalAmount        Decimal                   @map("total_amount") @db.Decimal(10, 2)
+  source             BookingSource
+  publicToken        String                    @unique @map("public_token")
+  cancellationReason String?                   @map("cancellation_reason")
+  cancelledAt        DateTime?                 @map("cancelled_at") @db.Timestamptz(6)
+  cancelledLate      Boolean                   @default(false) @map("cancelled_late")
+  notes              String?
+  createdById        String?                   @map("created_by_id") @db.Uuid
+  createdAt          DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant    Tenant         @relation(fields: [tenantId], references: [id])
+  court     Court          @relation(fields: [tenantId, courtId], references: [tenantId, id])
+  customer  Customer       @relation(fields: [tenantId, customerId], references: [tenantId, id])
+  createdBy User?          @relation(fields: [createdById], references: [id])
+  events    BookingEvent[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, startAt])
+  @@index([tenantId, courtId, startAt])
+  @@index([tenantId, status, startAt])
+  @@index([customerId])
+  @@map("bookings")
+}
+
+model CourtSchedule {
+  id            String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String  @map("tenant_id") @db.Uuid
+  courtId       String  @map("court_id") @db.Uuid
+  dayOfWeek     Int     @map("day_of_week")
+  openingMinute Int     @map("opening_minute")
+  closingMinute Int     @map("closing_minute")
+  isAvailable   Boolean @default(true) @map("is_available")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  court  Court  @relation(fields: [tenantId, courtId], references: [tenantId, id])
+
+  @@unique([courtId, dayOfWeek])
+  @@map("court_schedules")
+}
+
+model CourtBlock {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String      @map("tenant_id") @db.Uuid
+  courtId     String      @map("court_id") @db.Uuid
+  startAt     DateTime    @map("start_at") @db.Timestamptz(6)
+  endAt       DateTime    @map("end_at") @db.Timestamptz(6)
+  reason      BlockReason
+  note        String?
+  createdById String?     @map("created_by_id") @db.Uuid
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id])
+  court     Court  @relation(fields: [tenantId, courtId], references: [tenantId, id])
+  createdBy User?  @relation(fields: [createdById], references: [id])
+
+  @@index([tenantId, courtId, startAt])
+  @@map("court_blocks")
+}
+
+model BookingEvent {
+  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String           @map("tenant_id") @db.Uuid
+  bookingId String           @map("booking_id") @db.Uuid
+  userId    String?          @map("user_id") @db.Uuid
+  type      BookingEventType
+  data      Json             @default("{}")
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id])
+  booking Booking @relation(fields: [tenantId, bookingId], references: [tenantId, id])
+  user    User?   @relation(fields: [userId], references: [id])
+
+  @@index([bookingId, createdAt])
+  @@map("booking_events")
+}
+
+model AuditLog {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String?  @map("tenant_id") @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  oldValues  Json?    @map("old_values")
+  newValues  Json?    @map("new_values")
+  ip         String?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id])
+  user   User?   @relation(fields: [userId], references: [id])
+
+  @@index([tenantId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+model RateLimit {
+  key         String
+  windowStart DateTime @map("window_start") @db.Timestamptz(6)
+  count       Int      @default(1)
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+  @@map("rate_limits")
+}

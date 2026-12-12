@@ -30,7 +30,7 @@ Base: `docs/PRD.md` v1.2 mais as decisões da seção 1, que prevalecem sobre o 
 
 | # | Tema | Decisão |
 |---|---|---|
-| T1 | `buffer_minutes` vs EXCLUDE | Coluna `occupied_range tstzrange` na reserva, preenchida pela aplicação (`start_at` até `end_at` + buffer da quadra na criação). `timestamptz + interval` não é IMMUTABLE e não entra em índice |
+| T1 | `buffer_minutes` vs EXCLUDE | Reserva guarda `buffer_minutes` (cópia da quadra na criação) e `occupied_range tstzrange`, preenchido por trigger BEFORE INSERT/UPDATE (`start_at` até `end_at` + buffer). `timestamptz + interval` não é IMMUTABLE e não entra em índice. A aplicação precisa gravar `buffer_minutes` ao criar a reserva |
 | T2 | Bloqueio vs reserva | EXCLUDE em cada tabela. Conflito entre as duas é checado na mesma transação com `pg_advisory_xact_lock(court_id)`. Funciona com pooler em modo transação |
 | T3 | Consulta pública da reserva | Coluna `public_token` aleatória (128 bits) em `bookings`. Resposta sem dados de terceiros, 404 uniforme |
 | T4 | Cliente único | `phone_normalized` com UNIQUE `(tenant_id, phone_normalized)` |
@@ -60,12 +60,14 @@ Ordem pensada para provar a integridade das reservas cedo. Tamanhos em dias úte
 - Padrão `{data, meta, error}`, classes de erro (400, 401, 403, 404, 409, 422), helper de Route Handler.
 - Pronto quando: CI verde com `/api/v1/health` testado.
 
-### Fase 1: Dados e multi-tenancy (4 a 5 dias)
+### Fase 1: Dados e multi-tenancy (4 a 5 dias) [CONCLUÍDA em 2026-12-12]
 - Schema Prisma completo: PRD 8.1 a 8.11 mais `tenant_domains`, `plans`, `tenant_subscriptions` (status, `trial_ends_at`, `valid_until`), `refresh_tokens`, `auth_tokens`, `rate_limits`, `booking_events`, `tenant_settings`, `bookings.public_token`, `bookings.occupied_range`, `customers.phone_normalized`.
 - Migration SQL à mão: `btree_gist`, EXCLUDE em `bookings` (só status que ocupam horário) e em `court_blocks`, CHECK `end_at > start_at`.
 - Isolamento: toda consulta passa por repositório que exige `tenantId`. Teste que falha se alguma query ignorar o tenant.
 - Seed: permissões (incluindo `bookings.backdate`), perfis de sistema, Platform Admin, tenant demo (`America/Manaus`).
 - Pronto quando: teste prova que inserções concorrentes na mesma quadra e horário resultam em uma só.
+- Feito: schema com FKs compostas `(tenant_id, id)` (reserva, bloqueio, horário e evento não aceitam quadra, cliente ou reserva de outro tenant), `tenantDb(tenantId)` (extensão Prisma que injeta o tenant em toda operação e recusa modelos sem escopo), `provisionTenant`, seed, normalização de telefone. Horário de funcionamento guardado em minutos desde 00:00 (`opening_minute`, `closing_minute`), porque o tipo `Time` do Prisma vira `DateTime`.
+- Regra de uso: código de tenant usa só `tenantDb`. O `prisma` raiz é para autenticação, plataforma e jobs, e SQL cru não passa pelo escopo.
 
 ### Fase 2: Autenticação e RBAC (4 a 5 dias)
 - Login, logout, refresh com rotação, forgot password, verificação de e-mail. ES256, cookies HttpOnly, Secure em produção, SameSite adequado, CSRF nas rotas com cookie.
