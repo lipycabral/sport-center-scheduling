@@ -118,11 +118,17 @@ Ordem pensada para provar a integridade das reservas cedo. Tamanhos em dias úte
 - REST: `/api/v1/bookings` (GET, POST), `/bookings/[id]` (GET, PATCH), `/bookings/[id]/cancel`, `/bookings/[id]/status`, `/availability?date=`, `/courts/[id]/availability?date=`, `/jobs/bookings` (cron de hora em hora, e também no job diário). Telas `/bookings`, `/bookings/new`, `/bookings/[id]`.
 - Pendente: o campo `publicToken` só é usado na Fase 6; a listagem não o expõe.
 
-### Fase 6: Página pública (4 a 5 dias)
+### Fase 6: Página pública (4 a 5 dias) [CONCLUÍDA em 2026-12-12]
 - Fluxo de 5 etapas, mobile first, servido no domínio do tenant.
 - `POST` público: Zod, rate limit por IP e por telefone no Postgres, teto de 3 reservas futuras por telefone, revalidação, cliente por telefone normalizado, aceite LGPD, devolve `public_token`.
 - Tela de sucesso e consulta posterior por token, sem enumeração.
 - E2E Playwright do fluxo feliz e do conflito (dois navegadores no mesmo slot).
+
+- Feito: módulo `public-booking` e telas sem JavaScript no cliente: `/book` (quadra, dia, horário, dados com aceite da política) e `/book/[token]` (status e cancelamento). REST em `/api/v1/public/{info,slots,bookings,bookings/[token],bookings/[token]/cancel}`, só no domínio do tenant.
+- Regras: horário precisa estar na grade e livre pelas regras públicas (antecedência mínima e prazo máximo); valor e duração vêm da quadra; limite de reservas futuras ativas por telefone com advisory lock por telefone (teste com 8 pedidos simultâneos libera só 3); limite por IP (20 por hora) e por telefone (10 por hora) no Postgres; assinatura em modo leitura devolve 403 e a página mostra "indisponível". A resposta da API pública só diz AVAILABLE ou UNAVAILABLE, sem dados de outros clientes.
+- Cancelamento pelo cliente: só confirmadas e até o prazo de aviso; depois disso a página mostra o telefone do estabelecimento. Cancelamento do cliente não marca `cancelled_late`.
+- Decisão técnica: a página `/book/[token]` resolve o tenant pelo token (128 bits), não pelo host, porque o redirect interno de Server Actions do Next faz um fetch com o host da plataforma e a página dava 404.
+- Pendente: e-mail de confirmação ao cliente (quando houver e-mail) fica para quando a conta Resend existir; sem captcha, conforme decisão D13.
 
 ### Fase 7: Clientes e funcionários (3 a 4 dias)
 - Clientes: lista, busca, histórico, frequência, edição por permissão, anonimização.

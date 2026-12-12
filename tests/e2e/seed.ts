@@ -23,6 +23,19 @@ async function main() {
   });
   await prisma.tenantDomain.deleteMany({ where: { domain: "owner-e2e.example.com" } });
 
+  await prisma.tenantSettings.updateMany({ where: { tenantId: attendant.tenantId! }, data: { maxAdvanceDays: 5000, minAdvanceMinutes: 0, cancellationNoticeHours: 1 } });
+  if (!(await prisma.court.findFirst({ where: { tenantId: attendant.tenantId!, name: "Quadra Pública" } }))) {
+    await prisma.court.create({
+      data: {
+        tenantId: attendant.tenantId!,
+        name: "Quadra Pública",
+        sportType: "futsal",
+        hourlyPrice: "100.00",
+        schedules: { create: Array.from({ length: 7 }, (_, dayOfWeek) => ({ dayOfWeek, isAvailable: true, openingMinute: 480, closingMinute: 1320 })) },
+      },
+    });
+  }
+
   if (!(await prisma.user.findUnique({ where: { email: OWNER.email } }))) {
     await provisionTenant({
       name: "E2E Owner Arena",
