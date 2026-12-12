@@ -149,10 +149,17 @@ Ordem pensada para provar a integridade das reservas cedo. Tamanhos em dias úte
 - Ocupação = minutos reservados / (minutos abertos menos bloqueios), como no PRD.
 - Limite conhecido: a grade tem linhas fixas de 30 min, então reservas que não começam em hora cheia ou meia hora ocupam a linha inteira; o horário correto aparece no texto.
 
-### Fase 9: Dashboard e relatórios (4 a 5 dias)
+### Fase 9: Dashboard e relatórios (4 a 5 dias) [CONCLUÍDA em 2026-12-12]
 - KPIs e gráficos do 6.1 com filtros. Ocupação = horas reservadas / horas disponíveis, excluindo bloqueios.
 - Relatórios do 6.9 e exportação CSV (funciona também em modo leitura).
 - Indicadores financeiros restritos fora do Atendente.
+- Feito: módulo `analytics` (`period`, `dataset`, `metrics`, `reports`, `service`). Uma carga por requisição (reservas e bloqueios do período, contagens do anterior, de hoje e ontem), cálculo em memória; período limitado a 366 dias.
+- Dashboard `/dashboard`: reservas de hoje (contra ontem), reservas do período (contra o período anterior de mesmo tamanho), futuras confirmadas, ocupação, receita realizada e prevista, cancelamentos com percentual, clientes (total, novos, recorrentes) e gráficos em barras HTML sem JavaScript (por dia, por horário, por status, ocupação e desempenho por quadra). Filtros: hoje, 7 dias, 30 dias, este mês, mês anterior, personalizado e quadra.
+- Regras: ocupação = horas de reservas não canceladas / horas abertas menos bloqueios; receita realizada = reservas concluídas no período; receita prevista = confirmadas ainda futuras no período; canceladas e não compareceu ficam fora dos dois; recorrente = cliente com 2 ou mais reservas não canceladas no período.
+- `finance.view`: sem ele, nenhum campo de dinheiro sai (cards, colunas, API); `/dashboard/revenue` e o relatório de receita prevista dão 403.
+- API: `/api/v1/dashboard/{overview,bookings,occupancy,revenue}` e `/api/v1/reports/[type]` (JSON ou `?format=csv`). Relatórios: reservas, por quadra, ocupação, horários, dias de maior movimento, cancelamentos, clientes recorrentes e receita prevista.
+- CSV: UTF-8 com BOM, separador `;`, decimal com vírgula, cabeçalhos em português, células que começam com `=`, `+`, `-` ou `@` ganham apóstrofo (injeção de fórmula). Exportação usa só leitura, então funciona com a assinatura em modo leitura (testado).
+- Limite: a tela mostra até 200 linhas por relatório; o CSV traz todas.
 
 ### Fase 10: Endurecimento e entrega (4 a 5 dias)
 - Revisão de segurança (OWASP, headers, CSRF), auditoria completa (10.4), LGPD.
