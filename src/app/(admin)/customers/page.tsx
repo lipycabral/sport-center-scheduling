@@ -27,7 +27,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold">Clientes</h1>
       {q.error && <p role="alert" className="text-sm text-red-700">{CUSTOMER_ERRORS[q.error] ?? "Não foi possível concluir."}</p>}
-      <form method="get" className="flex items-end gap-2">
+      <form method="get" className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col text-xs">Nome, e-mail ou telefone
           <input name="q" defaultValue={q.q} className={field} />
         </label>

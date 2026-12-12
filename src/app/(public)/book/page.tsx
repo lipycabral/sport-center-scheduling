@@ -75,7 +75,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
       {court && !chosen && (
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-medium">2. Escolha dia e horário · {court.name}</h2>
-          <form method="get" className="flex items-end gap-2">
+          <form method="get" className="flex flex-wrap items-end gap-2">
             <input type="hidden" name="courtId" value={court.id} />
             <label className="flex flex-col text-sm">Dia
               <input type="date" name="date" min={today} defaultValue={date} className={field} />

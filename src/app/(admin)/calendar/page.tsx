@@ -49,13 +49,13 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             <Link key={v} href={href({ view: v })} className={`rounded border px-3 py-1 ${cal.view === v ? "bg-gray-900 text-white" : ""}`}>{VIEWS[v]}</Link>
           ))}
         </nav>
-        <nav className="flex items-center gap-3">
+        <nav className="flex flex-wrap items-center gap-3">
           <Link href={href({ date: prev })} className="underline" aria-label="Anterior">‹ Anterior</Link>
           <strong>{title}</strong>
           <Link href={href({ date: next })} className="underline" aria-label="Próximo">Próximo ›</Link>
           <Link href={href({ date: undefined })} className="underline">Hoje</Link>
         </nav>
-        <form method="get" className="flex items-end gap-2">
+        <form method="get" className="flex flex-wrap items-end gap-2">
           <input type="hidden" name="view" value={cal.view} />
           <input type="hidden" name="date" value={cal.date} />
           <label className="flex flex-col text-xs">Quadra

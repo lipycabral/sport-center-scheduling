@@ -1,4 +1,5 @@
 import { env } from "@/lib/env";
+import { log } from "@/shared/log";
 
 export type Email = { to: string; subject: string; text: string };
 
@@ -11,7 +12,7 @@ export async function sendEmail(email: Email): Promise<void> {
     return;
   }
   if (transport === "log") {
-    console.log(JSON.stringify({ level: "info", msg: "email", ...email }));
+    log.info("email", { ...email });
     return;
   }
   const res = await fetch("https://api.resend.com/emails", {
@@ -19,5 +20,8 @@ export async function sendEmail(email: Email): Promise<void> {
     headers: { Authorization: `Bearer ${env().RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: env().EMAIL_FROM, to: email.to, subject: email.subject, text: email.text }),
   });
-  if (!res.ok) throw new Error(`email provider responded ${res.status}`);
+  if (!res.ok) {
+    log.error("email provider failed", { status: res.status, to: email.to });
+    throw new Error(`email provider responded ${res.status}`);
+  }
 }

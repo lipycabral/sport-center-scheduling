@@ -3,6 +3,8 @@ import { AppError } from "@/shared/errors/app-error";
 import { getPublicBookingByToken } from "@/modules/public-booking/service";
 import { cancelPublicBookingAction } from "../actions";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 const STATUS: Record<string, string> = { CONFIRMED: "Confirmada", CANCELLED: "Cancelada", COMPLETED: "Concluída", NO_SHOW: "Não compareceu" };
 
 export default async function BookingStatusPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<Record<string, string>> }) {

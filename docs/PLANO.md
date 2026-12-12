@@ -161,11 +161,15 @@ Ordem pensada para provar a integridade das reservas cedo. Tamanhos em dias úte
 - CSV: UTF-8 com BOM, separador `;`, decimal com vírgula, cabeçalhos em português, células que começam com `=`, `+`, `-` ou `@` ganham apóstrofo (injeção de fórmula). Exportação usa só leitura, então funciona com a assinatura em modo leitura (testado).
 - Limite: a tela mostra até 200 linhas por relatório; o CSV traz todas.
 
-### Fase 10: Endurecimento e entrega (4 a 5 dias)
+### Fase 10: Endurecimento e entrega (4 a 5 dias) [PARTE LOCAL CONCLUÍDA em 2026-12-12]
 - Revisão de segurança (OWASP, headers, CSRF), auditoria completa (10.4), LGPD.
 - Logs estruturados, Sentry, backup (Supabase), CI/CD, preview e produção.
 - Responsividade em desktop, tablet e celular.
 - Checklist dos 18 critérios de aceitação do PRD, cada um ligado a um teste.
+- Feito (parte local, 2026-12-12): cabeçalhos de segurança em produção (CSP com frame-ancestors none, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy, HSTS, sem X-Powered-By); logger JSON (`shared/log.ts`) no tratamento de erros, e-mail e saúde; `/api/v1/health` agora consulta o banco e devolve 503 se cair; aviso de configuração de produção ainda em modo de desenvolvimento; `noindex` no painel e na página de acompanhamento; layout do painel responsivo (menu no topo no celular, filtros que quebram linha); revisão: toda escrita da API passa por `assertSameOrigin`, `writeGuard` ou `assertCron`, nenhuma consulta SQL crua insegura em `src`.
+- Testes novos: `e2e/responsive.spec.ts` (sem rolagem horizontal em 375, 768 e 1280 px), cabeçalhos em `e2e/health.spec.ts`, `int/acceptance.test.ts` (critério 18).
+- Documentos: `docs/CRITERIOS.md` liga os 18 critérios e os itens de segurança aos testes; `docs/OPERACAO.md` traz variáveis, ordem do primeiro deploy, agendamentos, backup e logs.
+- Pendente, depende de contas suas: deploy na Vercel, Supabase (banco e bucket `media`), Resend, Sentry, domínio da plataforma, trocar os agendamentos para `function` privada, ativar PITR. `npm audit` mostra 3 avisos na cadeia da CLI do Prisma (`effect`), registrados em `docs/CRITERIOS.md`.
 
 Total estimado: 46 a 58 dias úteis com 1 dev. Fases 7, 8 e 9 podem andar em paralelo com segunda pessoa.
 
