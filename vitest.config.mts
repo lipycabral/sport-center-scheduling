@@ -1,7 +1,9 @@
 import "dotenv/config";
+import { generateKeyPairSync } from "node:crypto";
 import { defineConfig } from "vitest/config";
 
 const base = process.env.DATABASE_URL ?? "postgresql://app:app@localhost:54339/sport_center";
+const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const testUrl = base.replace(/\/([^/?]+)(\?|$)/, "/$1_test$2");
 
 export default defineConfig({
@@ -9,7 +11,11 @@ export default defineConfig({
   test: {
     include: ["tests/unit/**/*.test.ts", "tests/integration/**/*.test.ts"],
     globalSetup: ["tests/support/global-setup.ts"],
-    env: { DATABASE_URL: testUrl, DIRECT_URL: testUrl, TEST_BASE_URL: base },
+    env: { DATABASE_URL: testUrl, DIRECT_URL: testUrl, TEST_BASE_URL: base,
+      JWT_PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }) as string,
+      JWT_PUBLIC_KEY: publicKey.export({ type: "spki", format: "pem" }) as string,
+      EMAIL_TRANSPORT: "memory",
+    },
     testTimeout: 20_000,
   },
 });

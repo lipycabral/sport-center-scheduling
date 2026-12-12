@@ -69,12 +69,16 @@ Ordem pensada para provar a integridade das reservas cedo. Tamanhos em dias úte
 - Feito: schema com FKs compostas `(tenant_id, id)` (reserva, bloqueio, horário e evento não aceitam quadra, cliente ou reserva de outro tenant), `tenantDb(tenantId)` (extensão Prisma que injeta o tenant em toda operação e recusa modelos sem escopo), `provisionTenant`, seed, normalização de telefone. Horário de funcionamento guardado em minutos desde 00:00 (`opening_minute`, `closing_minute`), porque o tipo `Time` do Prisma vira `DateTime`.
 - Regra de uso: código de tenant usa só `tenantDb`. O `prisma` raiz é para autenticação, plataforma e jobs, e SQL cru não passa pelo escopo.
 
-### Fase 2: Autenticação e RBAC (4 a 5 dias)
+### Fase 2: Autenticação e RBAC (4 a 5 dias) [CONCLUÍDA em 2026-12-12]
 - Login, logout, refresh com rotação, forgot password, verificação de e-mail. ES256, cookies HttpOnly, Secure em produção, SameSite adequado, CSRF nas rotas com cookie.
 - Chaves por variável de ambiente, `kid` no cabeçalho para rotação futura.
 - Usuário desativado bloqueado em toda requisição.
 - `requirePermission(code)` em todo Route Handler. Menu e páginas usam as mesmas permissões.
 - Pronto quando: matriz perfil x endpoint testada e acesso cruzado entre tenants retorna 404.
+- Feito: access e refresh JWT ES256 em cookies HttpOnly (path `/`, SameSite=Lax, Secure em produção). Refresh rotativo com reuso detectado (janela de 10 s para corridas legítimas, depois a família inteira é revogada). Permissões lidas do banco a cada requisição, então desativar usuário vale na hora. `proxy.ts` redireciona sem sessão e renova via `/auth/refresh`. Rate limit no Postgres (`rate_limits`) em login e recuperação de senha. CSRF por checagem de Origin nas rotas POST. Telas server-first (Server Actions, sem `"use client"`): login, recuperar senha, definir senha (reset e convite), confirmar e-mail (botão, para scanners de e-mail não consumirem o token), layout do painel com menu filtrado por permissão.
+- Envio de e-mail atrás de `sendEmail` (transportes `log`, `memory` e `resend`). Falta conta Resend e domínio de envio para `EMAIL_TRANSPORT=resend`.
+- `cacheComponents` do Next foi desligado: o app é quase todo dinâmico e a opção exigia Suspense em cada leitura de cookie ou searchParams. E2E roda contra o build de produção, porque o overlay do `next dev` intercepta cliques.
+- Páginas do menu ainda sem tela mostram um placeholder (`(admin)/[section]`), que cada fase seguinte substitui.
 
 ### Fase 3: Plataforma, cadastro, domínio e trial (6 a 8 dias)
 - Auto cadastro: dono, estabelecimento, timezone, e-mail verificado, cria tenant, perfis e Super Admin, inicia trial de 14 dias.

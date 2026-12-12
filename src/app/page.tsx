@@ -1,3 +1,9 @@
-export default function Home() {
-  return <main className="p-8">Sport Center Scheduling</main>;
+import { redirect } from "next/navigation";
+import { pageAuth } from "@/modules/auth/server";
+import { MENU } from "@/shared/constants/menu";
+
+export default async function Home() {
+  const auth = await pageAuth();
+  const first = MENU.find((m) => auth.permissions.has(m.permission));
+  redirect(first?.href ?? "/login");
 }

@@ -6,7 +6,7 @@ type Meta = Record<string, unknown>;
 export const ok = <T>(data: T, meta: Meta = {}, status = 200) =>
   Response.json({ data, meta, error: null }, { status });
 
-const fail = (e: AppError) =>
+export const fail = (e: AppError) =>
   Response.json(
     { data: null, meta: {}, error: { code: e.code, message: e.message, details: e.details ?? null } },
     { status: e.status },

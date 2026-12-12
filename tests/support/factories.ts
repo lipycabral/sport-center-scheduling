@@ -37,3 +37,28 @@ export function bookingData(
     ...over,
   };
 }
+
+import { hashPassword } from "@/infrastructure/security/password";
+import { provisionTenant } from "@/modules/tenants/provision";
+import type { SystemRoleKey } from "@/modules/auth/permissions";
+
+export const PASSWORD = "correct-horse-battery";
+export const emailOf = () => `u-${randomUUID().slice(0, 8)}@example.test`;
+
+export async function createStaff(
+  over: { role?: SystemRoleKey; verified?: boolean; status?: "ACTIVE" | "INACTIVE"; tenant?: Awaited<ReturnType<typeof provisionTenant>> } = {},
+) {
+  const provisioned = over.tenant ?? (await provisionTenant({ name: "T", slug: slugOf(), timezone: "America/Manaus" }));
+  const user = await prisma.user.create({
+    data: {
+      tenantId: provisioned.tenant.id,
+      name: "Staff",
+      email: emailOf(),
+      passwordHash: await hashPassword(PASSWORD),
+      roleId: provisioned.roles[over.role ?? "SUPER_ADMIN"],
+      status: over.status ?? "ACTIVE",
+      emailVerifiedAt: over.verified === false ? null : new Date(),
+    },
+  });
+  return { user, tenant: provisioned.tenant, provisioned };
+}
