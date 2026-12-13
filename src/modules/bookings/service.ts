@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { isExclusionViolation } from "@/infrastructure/database/errors";
 import { lockCourt } from "@/infrastructure/database/locks";
@@ -8,10 +8,11 @@ import type { TenantContext } from "@/modules/auth/session";
 import { checkWindow, type WindowProblem } from "@/modules/availability/engine";
 import { engineInputFor, type AvailabilityDb } from "@/modules/availability/service";
 import { findOrCreateCustomer } from "@/modules/customers/resolve";
-import { conflict, forbidden, notFound, validationError } from "@/shared/errors/app-error";
+import { AppError, conflict, forbidden, notFound, validationError } from "@/shared/errors/app-error";
 import { parse } from "@/shared/http/validate";
-import { localMinuteToUtc, addDays } from "@/shared/utils/time";
-import { cancelBookingSchema, createBookingSchema, listBookingsSchema, statusSchema, updateBookingSchema } from "./schemas";
+import { localMinuteToUtc, addDays, localToUtc, utcToLocalInput } from "@/shared/utils/time";
+import { repeatDates } from "./recurrence";
+import { cancelBookingSchema, createBookingSchema, createRecurringBookingSchema, listBookingsSchema, statusSchema, updateBookingSchema } from "./schemas";
 
 const MINUTE = 60_000;
 const plain = (v: unknown) => JSON.parse(JSON.stringify(v));
@@ -47,21 +48,29 @@ async function validatePlacement(
 
 const priceFor = (hourly: Prisma.Decimal, minutes: number) => hourly.mul(minutes).div(60).toDecimalPlaces(2);
 
-export async function createBooking(ctx: TenantContext, input: unknown, now = new Date()) {
-  const data = parse(createBookingSchema, input);
-  const start = data.startAt;
-  const end = new Date(start.getTime() + data.durationMinutes * MINUTE);
+type Placement = {
+  courtId: string;
+  start: Date;
+  end: Date;
+  customerId?: string;
+  customer?: Parameters<typeof findOrCreateCustomer>[1];
+  totalAmount?: string;
+  notes?: string | null;
+  recurrenceGroupId?: string;
+};
 
+async function placeBooking(ctx: TenantContext, p: Placement, now: Date) {
+  const minutes = (p.end.getTime() - p.start.getTime()) / MINUTE;
   try {
     const booking = await ctx.db.$transaction(async (tx) => {
-      await lockCourt(tx, data.courtId);
-      const court = await validatePlacement(tx, ctx, data.courtId, start, end, now);
+      await lockCourt(tx, p.courtId);
+      const court = await validatePlacement(tx, ctx, p.courtId, p.start, p.end, now);
 
-      let customerId = data.customerId;
+      let customerId = p.customerId;
       if (customerId) {
         if (!(await tx.customer.findFirst({ where: { id: customerId }, select: { id: true } }))) throw notFound("Customer not found");
       } else {
-        customerId = (await findOrCreateCustomer(tx, data.customer)).id;
+        customerId = (await findOrCreateCustomer(tx, p.customer)).id;
       }
 
       const created = await tx.booking.create({
@@ -69,18 +78,25 @@ export async function createBooking(ctx: TenantContext, input: unknown, now = ne
           tenantId: ctx.tenantId,
           courtId: court.id,
           customerId,
-          startAt: start,
-          endAt: end,
+          startAt: p.start,
+          endAt: p.end,
           bufferMinutes: court.bufferMinutes,
-          totalAmount: data.totalAmount ?? priceFor(court.hourlyPrice, data.durationMinutes),
+          totalAmount: p.totalAmount ?? priceFor(court.hourlyPrice, minutes),
           source: "ADMIN",
           publicToken: newToken(),
-          notes: data.notes ?? null,
+          notes: p.notes ?? null,
+          recurrenceGroupId: p.recurrenceGroupId ?? null,
           createdById: ctx.userId,
         } as never,
       });
       await tx.bookingEvent.create({
-        data: { tenantId: ctx.tenantId, bookingId: created.id, userId: ctx.userId, type: "CREATED", data: plain({ source: "ADMIN", startAt: start, endAt: end }) } as never,
+        data: {
+          tenantId: ctx.tenantId,
+          bookingId: created.id,
+          userId: ctx.userId,
+          type: "CREATED",
+          data: plain({ source: "ADMIN", startAt: p.start, endAt: p.end, ...(p.recurrenceGroupId ? { recurrenceGroupId: p.recurrenceGroupId } : {}) }),
+        } as never,
       });
       return created;
     });
@@ -90,6 +106,69 @@ export async function createBooking(ctx: TenantContext, input: unknown, now = ne
     if (isExclusionViolation(err)) throw conflict("Time slot is no longer available");
     throw err;
   }
+}
+
+export async function createBooking(ctx: TenantContext, input: unknown, now = new Date()) {
+  const data = parse(createBookingSchema, input);
+  const end = new Date(data.startAt.getTime() + data.durationMinutes * MINUTE);
+  return placeBooking(ctx, { courtId: data.courtId, start: data.startAt, end, customerId: data.customerId, customer: data.customer, totalAmount: data.totalAmount, notes: data.notes }, now);
+}
+
+export type SkipReason = "NO_SUCH_DATE" | "CONFLICT" | "BLOCKED" | "PAST" | WindowProblem | "DURATION";
+export type Skipped = { date: string | null; month: string; reason: SkipReason };
+
+function validationReason(err: AppError): SkipReason {
+  const detail = (err.details as { path?: unknown[]; message?: string }[] | undefined)?.[0];
+  if (detail?.path?.[0] === "durationMinutes") return "DURATION";
+  return (detail?.message as WindowProblem | undefined) ?? "CLOSED";
+}
+
+function skipReasonOf(err: unknown): SkipReason | null {
+  if (!(err instanceof AppError)) return null;
+  if (err.status === 403) return "PAST";
+  if (err.status === 409) return err.message.includes("blocked") ? "BLOCKED" : "CONFLICT";
+  return err.status === 422 ? validationReason(err) : null;
+}
+
+// The first date must succeed (it is what the user picked); every later date is tried on its own so one busy day never blocks the rest.
+export async function createRecurringBookings(ctx: TenantContext, input: unknown, now = new Date()) {
+  const data = parse(createRecurringBookingSchema, input);
+  const tz = ctx.timezone ?? "America/Sao_Paulo";
+  const minutes = data.durationMinutes;
+  const local = utcToLocalInput(data.startAt, tz);
+  const [firstDate, time] = [local.slice(0, 10), local.slice(11, 16)];
+  const recurrenceGroupId = randomUUID();
+  const base = { courtId: data.courtId, totalAmount: data.totalAmount, notes: data.notes };
+
+  const first = await placeBooking(ctx, { ...base, start: data.startAt, end: new Date(data.startAt.getTime() + minutes * MINUTE), customerId: data.customerId, customer: data.customer, recurrenceGroupId }, now);
+  const bookings = [first];
+  const skipped: Skipped[] = [];
+
+  for (const repeat of repeatDates(firstDate, data.recurrence.frequency, data.recurrence.repeats)) {
+    if (repeat.date === null) {
+      skipped.push({ date: null, month: repeat.month, reason: "NO_SUCH_DATE" });
+      continue;
+    }
+    const start = localToUtc(`${repeat.date}T${time}`, tz)!;
+    try {
+      bookings.push(await placeBooking(ctx, { ...base, start, end: new Date(start.getTime() + minutes * MINUTE), customerId: first.customerId, recurrenceGroupId }, now));
+    } catch (err) {
+      const reason = skipReasonOf(err);
+      if (!reason) throw err;
+      skipped.push({ date: repeat.date, month: repeat.date.slice(0, 7), reason });
+    }
+  }
+  return { recurrenceGroupId, bookings, skipped };
+}
+
+export async function listSeries(ctx: TenantContext, recurrenceGroupId: string) {
+  const bookings = await ctx.db.booking.findMany({
+    where: { recurrenceGroupId },
+    orderBy: { startAt: "asc" },
+    include: { customer: true, court: { select: { id: true, name: true } } },
+  });
+  if (bookings.length === 0) throw notFound("Series not found");
+  return bookings;
 }
 
 export async function getBooking(ctx: TenantContext, id: string) {
@@ -235,6 +314,7 @@ export async function listBookings(ctx: TenantContext, query: unknown) {
         source: true,
         cancelledLate: true,
         notes: true,
+        recurrenceGroupId: true,
         court: { select: { id: true, name: true } },
         customer: { select: { id: true, name: true, phone: true } },
       },

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/pending-link";
 import type { getCustomer } from "@/modules/customers/service";
 import { STATUS_LABEL } from "../../bookings/error-messages";
 import { anonymizeCustomerAction, updateCustomerAction } from "../actions";
@@ -50,7 +50,7 @@ export function BookingHistory({ customer, fmt }: { customer: Customer; fmt: Fmt
       <ul className="text-sm">
         {customer.bookings.map((b) => (
           <li key={b.id}>
-            <Link href={`/bookings/${b.id}`} className="underline">{fmt(b.startAt)}</Link> · {b.court.name} · R$ {b.totalAmount.toString()} · {STATUS_LABEL[b.status]}{b.cancelledLate ? " (tardia)" : ""}
+            <PendingLink href={`/bookings/${b.id}`} className="underline">{fmt(b.startAt)}</PendingLink> · {b.court.name} · R$ {b.totalAmount.toString()} · {STATUS_LABEL[b.status]}{b.cancelledLate ? " (tardia)" : ""}
           </li>
         ))}
       </ul>

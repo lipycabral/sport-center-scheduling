@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { GetForm } from "@/components/get-form";
+import { PendingLink } from "@/components/pending-link";
 import type { buildGrid } from "@/modules/calendar/grid";
 import type { getCalendar } from "@/modules/calendar/service";
 import { minutesToTime } from "@/shared/utils/time";
@@ -26,7 +27,7 @@ export function ViewTabs({ cal, href }: { cal: Cal; href: Href }) {
   return (
     <nav className="flex gap-1 rounded-xl bg-secondary p-1">
       {(Object.keys(VIEWS) as (keyof typeof VIEWS)[]).map((v) => (
-        <Link key={v} href={href({ view: v })} className="tab" aria-current={cal.view === v ? "page" : undefined}>{VIEWS[v]}</Link>
+        <PendingLink key={v} href={href({ view: v })} className="tab" aria-current={cal.view === v ? "page" : undefined}>{VIEWS[v]}</PendingLink>
       ))}
     </nav>
   );
@@ -35,17 +36,17 @@ export function ViewTabs({ cal, href }: { cal: Cal; href: Href }) {
 export function Pager({ title, prev, next, href }: { title: string; prev: string; next: string; href: Href }) {
   return (
     <nav className="flex flex-wrap items-center gap-2">
-      <Link href={href({ date: prev })} className="tab" aria-label="Anterior">‹</Link>
+      <PendingLink href={href({ date: prev })} className="tab" aria-label="Anterior">‹</PendingLink>
       <strong className="min-w-28 text-center text-base">{title}</strong>
-      <Link href={href({ date: next })} className="tab" aria-label="Próximo">›</Link>
-      <Link href={href({ date: undefined })} className="tab">Hoje</Link>
+      <PendingLink href={href({ date: next })} className="tab" aria-label="Próximo">›</PendingLink>
+      <PendingLink href={href({ date: undefined })} className="tab">Hoje</PendingLink>
     </nav>
   );
 }
 
 export function Filters({ cal, q }: { cal: Cal; q: Query }) {
   return (
-    <form method="get" className="flex flex-wrap items-end gap-3">
+    <GetForm className="flex flex-wrap items-end gap-3">
       <input type="hidden" name="view" value={cal.view} />
       <input type="hidden" name="date" value={cal.date} />
       <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">Quadra
@@ -61,7 +62,7 @@ export function Filters({ cal, q }: { cal: Cal; q: Query }) {
         </select>
       </label>
       <SubmitButton variant="outline" pendingText="Filtrando...">Filtrar</SubmitButton>
-    </form>
+    </GetForm>
   );
 }
 
@@ -69,12 +70,12 @@ export function MonthGrid({ cal, href }: { cal: Cal; href: Href }) {
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
       {cal.days.map((d) => (
-        <Link key={d.date} href={href({ view: "day", date: d.date })} className="card flex flex-col gap-1 p-3 text-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+        <PendingLink key={d.date} href={href({ view: "day", date: d.date })} className="card flex flex-col gap-1 p-3 text-sm transition hover:-translate-y-0.5 hover:shadow-lg">
           <span className="text-base font-bold">{d.date.slice(8)}/{d.date.slice(5, 7)}</span>
           <span>{d.stats.bookings} reserva(s)</span>
           <span>Ocupação {Math.round(d.stats.occupancy * 100)}%</span>
           <span className="text-xs">{(d.stats.freeMinutes / 60).toFixed(1).replace(".", ",")} h livres</span>
-        </Link>
+        </PendingLink>
       ))}
     </div>
   );
@@ -85,7 +86,7 @@ function ColumnHead({ cal, column, href }: { cal: Cal; column: Cal["columns"][nu
   const text = cal.view === "week" ? brDate(column.date).slice(0, 5) : column.label;
   return (
     <th className="border bg-secondary/50 p-2 text-center">
-      <Link href={target} className="block truncate hover:text-primary" title={column.label}>{text}</Link>
+      <PendingLink href={target} className="block truncate hover:text-primary" title={column.label}>{text}</PendingLink>
     </th>
   );
 }
@@ -94,7 +95,7 @@ function FreeCell({ column, startMin, canCreate }: { column: Cal["columns"][numb
   const link = `/bookings/new?${new URLSearchParams({ courtId: column.courtId, date: column.date, time: minutesToTime(startMin) })}`;
   return (
     <td className="border p-0">
-      {canCreate ? <Link href={link} className="block h-full min-h-8 w-full hover:bg-primary/10" aria-label={`Reservar ${column.label} ${minutesToTime(startMin)}`} /> : null}
+      {canCreate ? <PendingLink href={link} className="block h-full min-h-8 w-full hover:bg-primary/10" aria-label={`Reservar ${column.label} ${minutesToTime(startMin)}`} /> : null}
     </td>
   );
 }
@@ -105,9 +106,9 @@ function ItemCell({ cell, column }: { cell: Extract<Cell, { kind: "item" }>; col
   return (
     <td rowSpan={cell.rowSpan} className={`border p-1 align-top ${style}`}>
       {item.kind === "booking" ? (
-        <Link href={`/bookings/${item.id}`} className="block underline">{minutesToTime(item.startMin)} {item.label}</Link>
+        <PendingLink href={`/bookings/${item.id}`} className="block underline">{minutesToTime(item.startMin)} {item.label}</PendingLink>
       ) : (
-        <Link href={`/courts/${column.courtId}#blocks`} className="block">{BLOCK_REASON[item.label] ?? "Bloqueio"}</Link>
+        <PendingLink href={`/courts/${column.courtId}#blocks`} className="block">{BLOCK_REASON[item.label] ?? "Bloqueio"}</PendingLink>
       )}
     </td>
   );

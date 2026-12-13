@@ -1,3 +1,4 @@
+import { PendingLink } from "@/components/pending-link";
 import type { getBooking } from "@/modules/bookings/service";
 import type { listCourts } from "@/modules/courts/service";
 import { cancelBookingAction, setStatusAction, updateBookingAction } from "../actions";
@@ -19,6 +20,7 @@ export function Header({ booking, q, fmt }: { booking: Booking; q: Record<string
       <h1 className="text-3xl font-extrabold tracking-tight">Reserva · {booking.customer.name}</h1>
       <p className="text-sm">{booking.court.name} · {fmt(booking.startAt)} a {fmt(booking.endAt)} · R$ {booking.totalAmount.toString()}</p>
       <p className="text-sm">Status: {STATUS_LABEL[booking.status]}{booking.cancelledLate ? " (cancelamento tardio)" : ""} · {booking.customer.phone}</p>
+      {booking.recurrenceGroupId && <PendingLink href={`/bookings/series/${booking.recurrenceGroupId}`} className="text-sm font-semibold text-primary hover:underline">Reserva recorrente: ver toda a série</PendingLink>}
       {booking.cancellationReason && <p className="text-sm">Motivo: {booking.cancellationReason}</p>}
       {q.ok && <Toast kind="success">{MESSAGES[q.ok] ?? "Feito."}</Toast>}
       {q.error && <Toast kind="error">{BOOKING_ERRORS[q.error] ?? "Não foi possível concluir."}</Toast>}

@@ -4,6 +4,7 @@ import { requirePermission } from "@/modules/auth/session";
 import { listCourts } from "@/modules/courts/service";
 import { createBookingAction } from "../actions";
 import { BookingFields } from "../booking-fields";
+import { RecurrenceFields } from "../recurrence-fields";
 import { BOOKING_ERRORS } from "../error-messages";
 import { Toast } from "@/components/toast";
 import { SubmitButton } from "@/components/submit-button";
@@ -26,6 +27,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
       ) : (
         <form action={createBookingAction} className="panel flex flex-col gap-5">
           <BookingFields courts={courts} timezone={ctx.timezone ?? "America/Sao_Paulo"} defaults={{ courtId, date, time }} />
+          <RecurrenceFields />
           <fieldset className="flex flex-col gap-3 rounded-2xl border p-4">
             <legend className="px-1 text-sm font-bold">Cliente</legend>
             <label className="flex flex-col gap-1 text-sm">Nome

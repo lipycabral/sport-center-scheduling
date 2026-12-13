@@ -1,4 +1,4 @@
-import { PendingLink } from "./pending-link";
+import { PendingLink } from "@/components/pending-link";
 import type { getPublicInfo, getPublicSlots } from "@/modules/public-booking/service";
 import { brl } from "@/shared/utils/money";
 import { addDays } from "@/shared/utils/time";

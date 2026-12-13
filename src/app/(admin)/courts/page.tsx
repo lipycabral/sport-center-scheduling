@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/pending-link";
 import { redirect } from "next/navigation";
 import { pageAuth } from "@/modules/auth/server";
 import { requirePermission } from "@/modules/auth/session";
@@ -18,7 +18,7 @@ export default async function CourtsPage({ searchParams }: { searchParams: Promi
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-extrabold tracking-tight">Quadras</h1>
         {auth.permissions.has("courts.create") && (
-          <Link href="/courts/new"><Button>Nova quadra</Button></Link>
+          <PendingLink href="/courts/new"><Button>Nova quadra</Button></PendingLink>
         )}
       </div>
       {ok === "deleted" && <Toast kind="success">Quadra excluída.</Toast>}
@@ -28,7 +28,7 @@ export default async function CourtsPage({ searchParams }: { searchParams: Promi
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {courts.map((c) => (
           <li key={c.id}>
-            <Link href={`/courts/${c.id}`} className="card flex flex-col gap-3 p-3 transition hover:-translate-y-0.5 hover:shadow-lg">
+            <PendingLink href={`/courts/${c.id}`} className="card flex flex-col gap-3 p-3 transition hover:-translate-y-0.5 hover:shadow-lg">
               {c.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={c.imageUrl} alt={c.name} className="photo" />
@@ -42,7 +42,7 @@ export default async function CourtsPage({ searchParams }: { searchParams: Promi
                 </div>
                 <span className={`pill ${c.status === "ACTIVE" ? "pill-completed" : "pill-no_show"}`}>{c.status === "ACTIVE" ? "Ativa" : "Inativa"}</span>
               </div>
-            </Link>
+            </PendingLink>
           </li>
         ))}
       </ul>

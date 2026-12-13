@@ -1,5 +1,5 @@
 import { readGuard, writeGuard } from "@/modules/auth/guards";
-import { createBooking, listBookings } from "@/modules/bookings/service";
+import { createBooking, createRecurringBookings, listBookings } from "@/modules/bookings/service";
 import { handle, ok } from "@/shared/http/handler";
 
 export const GET = handle(async (req) => {
@@ -10,5 +10,7 @@ export const GET = handle(async (req) => {
 
 export const POST = handle(async (req) => {
   const ctx = await writeGuard(req, "bookings.create");
-  return ok(await createBooking(ctx, await req.json().catch(() => ({}))), {}, 201);
+  const body = await req.json().catch(() => ({}));
+  const recurring = typeof body === "object" && body !== null && "recurrence" in body;
+  return ok(await (recurring ? createRecurringBookings(ctx, body) : createBooking(ctx, body)), {}, 201);
 });

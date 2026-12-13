@@ -1,3 +1,4 @@
+import { GetForm } from "@/components/get-form";
 import { SubmitButton } from "@/components/submit-button";
 
 const RANGES: Record<string, string> = { today: "Hoje", "7d": "Últimos 7 dias", "30d": "Últimos 30 dias", month: "Este mês", last_month: "Mês anterior", custom: "Período personalizado" };
@@ -5,7 +6,7 @@ const field = "";
 
 export function PeriodFilter({ query, courts, extra }: { query: Record<string, string>; courts: { id: string; name: string }[]; extra?: Record<string, string> }) {
   return (
-    <form method="get" className="card flex flex-wrap items-end gap-3 p-4">
+    <GetForm className="card flex flex-wrap items-end gap-3 p-4">
       {Object.entries(extra ?? {}).map(([k, v]) => (<input key={k} type="hidden" name={k} value={v} />))}
       <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">Período
         <select name="range" defaultValue={query.range ?? "30d"} className={field}>
@@ -21,6 +22,6 @@ export function PeriodFilter({ query, courts, extra }: { query: Record<string, s
         </select>
       </label>
       <SubmitButton variant="outline" size="sm">Aplicar</SubmitButton>
-    </form>
+    </GetForm>
   );
 }

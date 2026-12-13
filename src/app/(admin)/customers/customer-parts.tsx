@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { GetForm } from "@/components/get-form";
+import { PendingLink } from "@/components/pending-link";
 import type { listCustomers } from "@/modules/customers/service";
 import { createCustomerAction } from "./actions";
 import { SubmitButton } from "@/components/submit-button";
@@ -9,12 +10,12 @@ type Result = Awaited<ReturnType<typeof listCustomers>>;
 
 export function SearchForm({ q }: { q: string | undefined }) {
   return (
-    <form method="get" className="card flex flex-wrap items-end gap-3 p-4">
+    <GetForm className="card flex flex-wrap items-end gap-3 p-4">
       <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">Nome, e-mail ou telefone
         <input name="q" defaultValue={q} className={field} />
       </label>
       <SubmitButton variant="outline" size="sm">Buscar</SubmitButton>
-    </form>
+    </GetForm>
   );
 }
 
@@ -26,7 +27,7 @@ export function CustomersTable({ result }: { result: Result }) {
           <tbody>
             {result.items.map((c) => (
               <tr key={c.id}>
-                <td><Link href={`/customers/${c.id}`} className="font-semibold hover:text-primary">{c.name}</Link></td>
+                <td><PendingLink href={`/customers/${c.id}`} className="font-semibold hover:text-primary">{c.name}</PendingLink></td>
                 <td>{c.phone}</td>
                 <td>{c.email ?? "-"}</td>
                 <td>{c._count.bookings}</td>
@@ -41,9 +42,9 @@ export function CustomersTable({ result }: { result: Result }) {
 export function PageNav({ result, pages, pageLink }: { result: Result; pages: number; pageLink: (p: number) => string }) {
   return (
       <nav className="flex items-center justify-center gap-4 text-sm">
-        {result.page > 1 && <Link href={pageLink(result.page - 1)} className="underline">Anterior</Link>}
+        {result.page > 1 && <PendingLink href={pageLink(result.page - 1)} className="underline">Anterior</PendingLink>}
         <span>Página {result.page} de {pages} · {result.total} clientes</span>
-        {result.page < pages && <Link href={pageLink(result.page + 1)} className="underline">Próxima</Link>}
+        {result.page < pages && <PendingLink href={pageLink(result.page + 1)} className="underline">Próxima</PendingLink>}
       </nav>
   );
 }

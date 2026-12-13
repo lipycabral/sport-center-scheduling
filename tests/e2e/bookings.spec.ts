@@ -66,3 +66,35 @@ test("attendant sees bookings and can open the new booking form", async ({ page 
   await page.getByRole("link", { name: "Nova reserva" }).click();
   await expect(page).toHaveURL(/\/bookings\/new/);
 });
+
+test("recurring monthly booking on a 5th Thursday reports the months without that date and books the others", async ({ page }) => {
+  const court = `Quadra Recorrente ${Date.now()}`;
+  const phone = `(68) 9${String(Math.floor(10000000 + Math.random() * 89999999))}`;
+  await signIn(page, OWNER.email, OWNER.password);
+
+  await page.goto("/courts/new");
+  await page.fill('input[name="name"]', court);
+  await page.fill('input[name="sportType"]', "futsal");
+  await page.fill('input[name="hourlyPrice"]', "100");
+  await page.getByRole("button", { name: "Criar quadra" }).click();
+  await expect(page.getByText("Quadra criada.")).toBeVisible();
+
+  await page.goto("/bookings/new");
+  await page.selectOption('select[name="courtId"]', { label: court });
+  await page.fill('input[name="date"]', "2031-05-29");
+  await page.fill('input[name="time"]', "19:00");
+  await page.selectOption('select[name="recurrence"]', "MONTHLY");
+  await page.fill('input[name="repeats"]', "3");
+  await expect(page.getByText(/Todo mês na 5ª quinta-feira do mês às 19:00, por mais 3 meses \(4 reservas no total\)/)).toBeVisible();
+  await page.fill('input[name="customerName"]', "Cliente Fixo");
+  await page.fill('input[name="customerPhone"]', phone);
+  await page.getByRole("button", { name: "Criar reserva" }).click();
+
+  await expect(page).toHaveURL(/\/bookings\/series\//);
+  await expect(page.getByText("2 reservas criadas.")).toBeVisible();
+  await expect(page.getByText("2 datas não foram reservadas")).toBeVisible();
+  await expect(page.getByText(/junho de 2031: não tem a 5ª quinta-feira do mês/)).toBeVisible();
+  await expect(page.getByText(/agosto de 2031: não tem a 5ª quinta-feira do mês/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /29\/05\/2031/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /31\/07\/2031/ })).toBeVisible();
+});

@@ -104,7 +104,7 @@ describe("booking events, audit and validation", () => {
 
     const list = await listBookings(s.write("bookings.view"), {});
     expect(list.items.map((i) => i.id)).toEqual([later.id, first.id]);
-    expect(keys(list.items[0])).toEqual(["cancelledLate", "court", "customer", "endAt", "id", "notes", "source", "startAt", "status", "totalAmount"]);
+    expect(keys(list.items[0])).toEqual(["cancelledLate", "court", "customer", "endAt", "id", "notes", "recurrenceGroupId", "source", "startAt", "status", "totalAmount"]);
     expect(keys(list.items[0].court)).toEqual(["id", "name"]);
     expect(keys(list.items[0].customer)).toEqual(["id", "name", "phone"]);
     expect(list.items[1]).toMatchObject({ notes: "a", cancelledLate: false, source: "ADMIN", status: "CONFIRMED" });

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/pending-link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { pageAuth } from "@/modules/auth/server";
@@ -32,7 +32,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-extrabold tracking-tight">Reservas</h1>
-        {auth.permissions.has("bookings.create") && <Link href="/bookings/new"><Button>Nova reserva</Button></Link>}
+        {auth.permissions.has("bookings.create") && <PendingLink href="/bookings/new"><Button>Nova reserva</Button></PendingLink>}
       </div>
       <FilterForm q={q} courts={courts} />
       {invalid && <Toast kind="error">{BOOKING_ERRORS.VALIDATION_ERROR}</Toast>}

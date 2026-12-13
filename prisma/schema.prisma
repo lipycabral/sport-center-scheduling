@@ -347,6 +347,7 @@ model Booking {
   cancelledAt        DateTime?                 @map("cancelled_at") @db.Timestamptz(6)
   cancelledLate      Boolean                   @default(false) @map("cancelled_late")
   notes              String?
+  recurrenceGroupId  String?                   @map("recurrence_group_id") @db.Uuid
   createdById        String?                   @map("created_by_id") @db.Uuid
   createdAt          DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -362,6 +363,7 @@ model Booking {
   @@index([tenantId, courtId, startAt])
   @@index([tenantId, status, startAt])
   @@index([customerId])
+  @@index([tenantId, recurrenceGroupId])
   @@map("bookings")
 }
 

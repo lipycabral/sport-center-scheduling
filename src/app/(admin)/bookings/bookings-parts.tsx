@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { GetForm } from "@/components/get-form";
+import { PendingLink } from "@/components/pending-link";
 import type { listBookings } from "@/modules/bookings/service";
 import type { listCourts } from "@/modules/courts/service";
 import { STATUS_LABEL } from "./error-messages";
@@ -12,7 +13,7 @@ type Query = Record<string, string>;
 
 export function FilterForm({ q, courts }: { q: Query; courts: Awaited<ReturnType<typeof listCourts>> }) {
   return (
-    <form className="card flex flex-wrap items-end gap-3 p-4" method="get">
+    <GetForm className="card flex flex-wrap items-end gap-3 p-4">
       <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">Cliente ou telefone
         <input name="q" defaultValue={q.q} className={field} />
       </label>
@@ -35,7 +36,7 @@ export function FilterForm({ q, courts }: { q: Query; courts: Awaited<ReturnType
         </select>
       </label>
       <SubmitButton variant="outline" size="sm">Filtrar</SubmitButton>
-    </form>
+    </GetForm>
   );
 }
 
@@ -49,7 +50,7 @@ export function BookingsTable({ result, fmt }: { result: Result; fmt: (d: Date) 
           <tbody>
             {result.items.map((b) => (
               <tr key={b.id}>
-                <td><Link href={`/bookings/${b.id}`} className="underline">{fmt(b.startAt)}</Link></td>
+                <td><PendingLink href={`/bookings/${b.id}`} className="underline">{fmt(b.startAt)}</PendingLink>{b.recurrenceGroupId && <span title="Reserva recorrente" aria-label="Reserva recorrente"> ↻</span>}</td>
                 <td>{b.court.name}</td>
                 <td>{b.customer.name} · {b.customer.phone}</td>
                 <td>{brl(b.totalAmount)}</td>
@@ -65,9 +66,9 @@ export function BookingsTable({ result, fmt }: { result: Result; fmt: (d: Date) 
 export function PageNav({ result, pages, pageLink }: { result: Result; pages: number; pageLink: (p: number) => string }) {
   return (
       <nav className="flex items-center justify-center gap-4 text-sm">
-        {result.page > 1 && <Link href={pageLink(result.page - 1)} className="underline">Anterior</Link>}
+        {result.page > 1 && <PendingLink href={pageLink(result.page - 1)} className="underline">Anterior</PendingLink>}
         <span>Página {result.page} de {pages} · {result.total} reservas</span>
-        {result.page < pages && <Link href={pageLink(result.page + 1)} className="underline">Próxima</Link>}
+        {result.page < pages && <PendingLink href={pageLink(result.page + 1)} className="underline">Próxima</PendingLink>}
       </nav>
   );
 }

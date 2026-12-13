@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/pending-link";
 import { redirect } from "next/navigation";
 import { getReport } from "@/modules/analytics/service";
 import { REPORT_TYPES, needsFinance, type ReportType } from "@/modules/analytics/reports";
@@ -44,7 +44,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <h1 className="text-3xl font-extrabold tracking-tight">Relatórios</h1>
       <nav className="flex flex-wrap gap-2 text-sm">
         {types.map((t) => (
-          <Link key={t} href={`/reports?${new URLSearchParams({ ...query, type: t })}`} className="tab" aria-current={t === type ? "page" : undefined}>{TITLES[t]}</Link>
+          <PendingLink key={t} href={`/reports?${new URLSearchParams({ ...query, type: t })}`} className="tab" aria-current={t === type ? "page" : undefined}>{TITLES[t]}</PendingLink>
         ))}
       </nav>
       <PeriodFilter query={q} courts={courts} extra={{ type }} />
