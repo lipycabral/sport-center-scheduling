@@ -17,7 +17,8 @@
     "keys:generate": "tsx scripts/generate-keys.ts",
     "test:coverage": "vitest run --coverage",
     "deps:cycles": "madge --circular --extensions ts,tsx --ts-config tsconfig.json --exclude generated src",
-    "test:mutation": "STRYKER_ACTIVE=1 stryker run"
+    "test:mutation": "STRYKER_ACTIVE=1 stryker run",
+    "test:mutation:changed": "tsx scripts/mutate-changed.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

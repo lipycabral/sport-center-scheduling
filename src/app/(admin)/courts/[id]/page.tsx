@@ -17,6 +17,24 @@ const MESSAGES: Record<string, string> = {
   unblock: "Bloqueio removido.",
 };
 
+type Ctx = Parameters<typeof findBlockConflicts>[0];
+
+async function conflictsOf(ctx: Ctx, id: string, q: Record<string, string>, tz: string) {
+  const start = q.conflict && q.start ? localToUtc(q.start, tz) : null;
+  const end = q.conflict && q.end ? localToUtc(q.end, tz) : null;
+  return start && end ? findBlockConflicts(ctx, id, start, end) : [];
+}
+
+function Header({ name, q }: { name: string; q: Record<string, string> }) {
+  return (
+    <header className="flex flex-col gap-2">
+      <h1 className="text-2xl font-semibold">{name}</h1>
+      {q.ok && <p className="text-sm text-green-700">{MESSAGES[q.ok] ?? "Feito."}</p>}
+      {q.error && <p role="alert" className="text-sm text-red-700">{COURT_ERRORS[q.error] ?? "Não foi possível concluir."}</p>}
+    </header>
+  );
+}
+
 export default async function CourtPage({
   params,
   searchParams,
@@ -37,18 +55,12 @@ export default async function CourtPage({
   const can = (c: Parameters<typeof auth.permissions.has>[0]) => auth.permissions.has(c);
   const blocks = await listBlocks(ctx, id);
 
-  const conflictStart = q.conflict && q.start ? localToUtc(q.start, tz) : null;
-  const conflictEnd = q.conflict && q.end ? localToUtc(q.end, tz) : null;
-  const conflicts = conflictStart && conflictEnd ? await findBlockConflicts(ctx, id, conflictStart, conflictEnd) : [];
+  const conflicts = await conflictsOf(ctx, id, q, tz);
   const fmt = (d: Date) => d.toLocaleString("pt-BR", { timeZone: tz, dateStyle: "short", timeStyle: "short" });
 
   return (
     <div className="flex max-w-3xl flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{court.name}</h1>
-        {q.ok && <p className="text-sm text-green-700">{MESSAGES[q.ok] ?? "Feito."}</p>}
-        {q.error && <p role="alert" className="text-sm text-red-700">{COURT_ERRORS[q.error] ?? "Não foi possível concluir."}</p>}
-      </header>
+      <Header name={court.name} q={q} />
 
       <DetailsSection court={court} can={can} />
       <ImageSection court={court} can={can} />

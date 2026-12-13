@@ -20,29 +20,37 @@ export type AuthContext = {
   access: AccessState | null;
 };
 
-export async function authenticate(accessToken: string | undefined): Promise<AuthContext> {
-  const payload = accessToken ? await verifyToken(accessToken, "access") : null;
-  if (!payload) throw unauthorized();
-
-  const user = await prisma.user.findUnique({
-    where: { id: payload.sub },
+const loadUser = (id: string) =>
+  prisma.user.findUnique({
+    where: { id },
     include: {
       tenant: { select: { status: true, timezone: true, subscription: true } },
       role: { include: { permissions: { include: { permission: { select: { code: true } } } } } },
     },
   });
-  if (!user || user.status !== "ACTIVE" || (user.tenantId && user.tenant?.status !== "ACTIVE")) throw unauthorized();
 
-  return {
-    userId: user.id,
-    name: user.name,
-    email: user.email,
-    tenantId: user.tenantId,
-    isPlatformAdmin: user.isPlatformAdmin,
-    permissions: new Set(user.role?.permissions.map((p) => p.permission.code) ?? []),
-    timezone: user.tenant?.timezone ?? null,
-    access: user.tenant?.subscription ? accessState(user.tenant.subscription) : null,
-  };
+type LoadedUser = NonNullable<Awaited<ReturnType<typeof loadUser>>>;
+
+const isUsable = (user: LoadedUser | null): user is LoadedUser =>
+  !!user && user.status === "ACTIVE" && (!user.tenantId || user.tenant?.status === "ACTIVE");
+
+const toContext = (user: LoadedUser): AuthContext => ({
+  userId: user.id,
+  name: user.name,
+  email: user.email,
+  tenantId: user.tenantId,
+  isPlatformAdmin: user.isPlatformAdmin,
+  permissions: new Set(user.role?.permissions.map((p) => p.permission.code) ?? []),
+  timezone: user.tenant?.timezone ?? null,
+  access: user.tenant?.subscription ? accessState(user.tenant.subscription) : null,
+});
+
+export async function authenticate(accessToken: string | undefined): Promise<AuthContext> {
+  const payload = accessToken ? await verifyToken(accessToken, "access") : null;
+  if (!payload) throw unauthorized();
+  const user = await loadUser(payload.sub);
+  if (!isUsable(user)) throw unauthorized();
+  return toContext(user);
 }
 
 export const authenticateRequest = (req: Request) => authenticate(readCookie(req, ACCESS_COOKIE));

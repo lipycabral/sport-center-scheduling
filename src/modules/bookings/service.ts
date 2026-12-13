@@ -189,31 +189,35 @@ export async function setBookingStatus(ctx: TenantContext, id: string, input: un
   return getBooking(ctx, id);
 }
 
+type ListQuery = ReturnType<typeof listBookingsSchema.parse>;
+
+function customerFilter(q: string): Prisma.BookingWhereInput {
+  const digits = q.replace(/\D/g, "");
+  return {
+    customer: {
+      OR: [{ name: { contains: q, mode: "insensitive" } }, ...(digits.length >= 3 ? [{ phoneNormalized: { contains: digits } }] : [])],
+    },
+  };
+}
+
+function startRange(q: ListQuery, tz: string): Prisma.BookingWhereInput {
+  if (!q.from && !q.to) return {};
+  return {
+    startAt: {
+      ...(q.from ? { gte: localMinuteToUtc(q.from, 0, tz) } : {}),
+      ...(q.to ? { lt: localMinuteToUtc(addDays(q.to, 1), 0, tz) } : {}),
+    },
+  };
+}
+
 export async function listBookings(ctx: TenantContext, query: unknown) {
   const q = parse(listBookingsSchema, query);
   const tz = ctx.timezone ?? "America/Sao_Paulo";
-  const digits = q.q?.replace(/\D/g, "");
   const where: Prisma.BookingWhereInput = {
     ...(q.courtId ? { courtId: q.courtId } : {}),
     ...(q.status ? { status: q.status } : {}),
-    ...(q.from || q.to
-      ? {
-          startAt: {
-            ...(q.from ? { gte: localMinuteToUtc(q.from, 0, tz) } : {}),
-            ...(q.to ? { lt: localMinuteToUtc(addDays(q.to, 1), 0, tz) } : {}),
-          },
-        }
-      : {}),
-    ...(q.q
-      ? {
-          customer: {
-            OR: [
-              { name: { contains: q.q, mode: "insensitive" } },
-              ...(digits && digits.length >= 3 ? [{ phoneNormalized: { contains: digits } }] : []),
-            ],
-          },
-        }
-      : {}),
+    ...startRange(q, tz),
+    ...(q.q ? customerFilter(q.q) : {}),
   };
   const [total, items] = await Promise.all([
     ctx.db.booking.count({ where }),

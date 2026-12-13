@@ -4,7 +4,8 @@ import { Client } from "pg";
 export default async function setup() {
   const base = process.env.DATABASE_URL ?? "postgresql://app:app@localhost:54339/sport_center";
   const m = base.match(/\/([^/?]+)(\?|$)/);
-  const testDb = `${m![1]}_test`;
+  const worker = process.env.STRYKER_MUTATOR_WORKER;
+  const testDb = `${m![1]}_test${worker ? `_w${worker}` : ""}`;
   const testUrl = base.replace(/\/([^/?]+)(\?|$)/, `/${testDb}$2`);
 
   const admin = new Client({ connectionString: base });

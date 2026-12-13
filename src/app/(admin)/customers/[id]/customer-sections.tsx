@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import type { getCustomer } from "@/modules/customers/service";
+import { STATUS_LABEL } from "../../bookings/error-messages";
+import { anonymizeCustomerAction, updateCustomerAction } from "../actions";
+import { CUSTOMER_ERRORS } from "../error-messages";
+
+const MESSAGES: Record<string, string> = { created: "Cliente cadastrado.", updated: "Dados salvos.", anonymized: "Dados pessoais anonimizados." };
+const field = "rounded border px-2 py-1 text-sm";
+
+type Customer = Awaited<ReturnType<typeof getCustomer>>;
+type Fmt = (d: Date) => string;
+
+export function Header({ customer, q }: { customer: Customer; q: Record<string, string> }) {
+  return (
+    <header className="flex flex-col gap-1">
+      <h1 className="text-2xl font-semibold">{customer.name}</h1>
+      {q.ok && <p className="text-sm text-green-700">{MESSAGES[q.ok] ?? "Feito."}</p>}
+      {q.error && <p role="alert" className="text-sm text-red-700">{CUSTOMER_ERRORS[q.error] ?? "Não foi possível concluir."}</p>}
+    </header>
+  );
+}
+
+export function EditArea({ customer, canUpdate, fmt }: { customer: Customer; canUpdate: boolean; fmt: Fmt }) {
+  return (
+    <>
+  {customer.anonymizedAt ? (
+    <p className="text-sm">Dados pessoais anonimizados em {fmt(customer.anonymizedAt)}. O histórico de reservas foi mantido.</p>
+  ) : (
+    canUpdate && (
+      <form action={updateCustomerAction} className="flex flex-wrap items-end gap-2">
+        <input type="hidden" name="id" value={customer.id} />
+        <label className="flex flex-col text-xs">Nome<input name="name" required minLength={2} defaultValue={customer.name} className={field} /></label>
+        <label className="flex flex-col text-xs">Celular<input name="phone" required defaultValue={customer.phone} className={field} /></label>
+        <label className="flex flex-col text-xs">E-mail<input name="email" type="email" defaultValue={customer.email ?? ""} className={field} /></label>
+        <Button type="submit" size="sm">Salvar</Button>
+      </form>
+    )
+  )}
+    </>
+  );
+}
+
+export function BookingHistory({ customer, fmt }: { customer: Customer; fmt: Fmt }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-lg font-medium">Histórico de reservas</h2>
+      {customer.bookings.length === 0 && <p className="text-sm">Nenhuma reserva.</p>}
+      <ul className="text-sm">
+        {customer.bookings.map((b) => (
+          <li key={b.id}>
+            <Link href={`/bookings/${b.id}`} className="underline">{fmt(b.startAt)}</Link> · {b.court.name} · R$ {b.totalAmount.toString()} · {STATUS_LABEL[b.status]}{b.cancelledLate ? " (tardia)" : ""}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function AnonymizeSection({ customer }: { customer: Customer }) {
+  return (
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-medium">Anonimizar (LGPD)</h2>
+        <p className="text-sm">Apaga nome, celular e e-mail. As reservas ficam no histórico. Não pode ser desfeito.</p>
+        <form action={anonymizeCustomerAction}>
+          <input type="hidden" name="id" value={customer.id} />
+          <Button type="submit" variant="outline">Anonimizar dados</Button>
+        </form>
+      </section>
+  );
+}

@@ -23,7 +23,7 @@ function endOfMonth(date: string) {
 
 type View = CalendarQuery["view"];
 type Interval = { startAt: Date; endAt: Date };
-type CourtWithSchedules = { id: string; schedules: { dayOfWeek: number; isAvailable: boolean; openingMinute: number; closingMinute: number }[] };
+type CourtWithSchedules = { id: string; name: string; schedules: { dayOfWeek: number; isAvailable: boolean; openingMinute: number; closingMinute: number }[] };
 type DayStats = ReturnType<typeof dayStats>;
 
 function rangeOf(view: View, date: string) {
@@ -46,41 +46,34 @@ function clipTo(dayStart: number, dayEnd: number, { startAt, endAt }: Interval) 
 type BookingRow = Interval & { id: string; courtId: string; status: string; customer: { name: string } };
 type BlockRow = Interval & { id: string; courtId: string; reason: string };
 
+function itemsFor(court: CourtWithSchedules, dayStart: number, dayEnd: number, bookings: BookingRow[], blocks: BlockRow[]): CalendarItem[] {
+  const items: CalendarItem[] = [];
+  for (const b of bookings.filter((x) => x.courtId === court.id)) {
+    const k = clipTo(dayStart, dayEnd, b);
+    if (k) items.push({ id: b.id, kind: "booking", ...k, label: b.customer.name, status: b.status });
+  }
+  for (const b of blocks.filter((x) => x.courtId === court.id)) {
+    const k = clipTo(dayStart, dayEnd, b);
+    if (k) items.push({ id: b.id, kind: "block", ...k, label: b.reason });
+  }
+  return items;
+}
+
+function openingOf(court: CourtWithSchedules, date: string) {
+  const schedule = court.schedules.find((x) => x.dayOfWeek === weekdayOf(date));
+  return schedule?.isAvailable ? { openingMinute: schedule.openingMinute, closingMinute: schedule.closingMinute } : { openingMinute: null, closingMinute: null };
+}
+
 function buildColumn(court: CourtWithSchedules, date: string, label: string, tz: string, bookings: BookingRow[], blocks: BlockRow[]): CalendarColumn {
   const dayStart = localMinuteToUtc(date, 0, tz).getTime();
   const dayEnd = localMinuteToUtc(addDays(date, 1), 0, tz).getTime();
-  const items: CalendarItem[] = [];
-  for (const b of bookings) {
-    const k = b.courtId === court.id ? clipTo(dayStart, dayEnd, b) : null;
-    if (k) items.push({ id: b.id, kind: "booking", ...k, label: b.customer.name, status: b.status });
-  }
-  for (const b of blocks) {
-    const k = b.courtId === court.id ? clipTo(dayStart, dayEnd, b) : null;
-    if (k) items.push({ id: b.id, kind: "block", ...k, label: b.reason });
-  }
-  const schedule = court.schedules.find((x) => x.dayOfWeek === weekdayOf(date));
-  const open = schedule?.isAvailable ? schedule : null;
-  return { key: `${court.id}:${date}`, label, date, courtId: court.id, openingMinute: open?.openingMinute ?? null, closingMinute: open?.closingMinute ?? null, items };
+  return { key: `${court.id}:${date}`, label, date, courtId: court.id, ...openingOf(court, date), items: itemsFor(court, dayStart, dayEnd, bookings, blocks) };
 }
 
-export async function getCalendar(ctx: TenantContext, input: unknown, now = new Date()) {
-  const q = parse(querySchema, input);
-  const tz = ctx.timezone ?? "America/Sao_Paulo";
-  const date = q.date ?? localDateOf(now, tz);
-
-  const courts = await ctx.db.court.findMany({ where: { deletedAt: null, status: "ACTIVE" }, orderBy: { name: "asc" }, include: { schedules: true } });
-  const court = q.courtId ? courts.find((c) => c.id === q.courtId) : undefined;
-  if (q.courtId && !court) throw notFound("Court not found");
-
-  const { first, last } = rangeOf(q.view, date);
-  const from = localMinuteToUtc(first, 0, tz);
-  const to = localMinuteToUtc(addDays(last, 1), 0, tz);
-  const scope = court ? [court] : courts;
-  const courtIds = scope.map((c) => c.id);
-
-  const [bookings, blocks] = await Promise.all([
+async function loadRange(ctx: TenantContext, courtIds: string[], from: Date, to: Date, status: CalendarQuery["status"]) {
+  return Promise.all([
     ctx.db.booking.findMany({
-      where: { courtId: { in: courtIds }, startAt: { lt: to }, endAt: { gt: from }, status: q.status ?? { not: "CANCELLED" } },
+      where: { courtId: { in: courtIds }, startAt: { lt: to }, endAt: { gt: from }, status: status ?? { not: "CANCELLED" } },
       select: { id: true, courtId: true, startAt: true, endAt: true, status: true, customer: { select: { name: true } } },
     }),
     ctx.db.courtBlock.findMany({
@@ -88,22 +81,50 @@ export async function getCalendar(ctx: TenantContext, input: unknown, now = new 
       select: { id: true, courtId: true, startAt: true, endAt: true, reason: true },
     }),
   ]);
+}
+
+const daysFrom = (first: string, count: number) => Array.from({ length: count }, (_, i) => addDays(first, i));
+
+async function loadCourts(ctx: TenantContext, courtId: string | undefined) {
+  const courts = await ctx.db.court.findMany({ where: { deletedAt: null, status: "ACTIVE" }, orderBy: { name: "asc" }, include: { schedules: true } });
+  const court = courtId ? courts.find((c) => c.id === courtId) : undefined;
+  if (courtId && !court) throw notFound("Court not found");
+  return { courts, court };
+}
+
+export async function getCalendar(ctx: TenantContext, input: unknown, now = new Date()) {
+  const q = parse(querySchema, input);
+  const tz = ctx.timezone ?? "America/Sao_Paulo";
+  const date = q.date ?? localDateOf(now, tz);
+
+  const { courts, court } = await loadCourts(ctx, q.courtId);
+
+  const { first, last } = rangeOf(q.view, date);
+  const scope = court ? [court] : courts;
+  const [bookings, blocks] = await loadRange(ctx, scope.map((c) => c.id), localMinuteToUtc(first, 0, tz), localMinuteToUtc(addDays(last, 1), 0, tz), q.status);
 
   const column = (c: CourtWithSchedules, d: string, label: string) => buildColumn(c, d, label, tz, bookings, blocks);
   const base = { view: q.view, date, first, last, courts };
   const noDays: { date: string; stats: DayStats }[] = [];
 
   if (q.view === "day") return { ...base, court: null, columns: scope.map((c) => column(c, date, c.name)), days: noDays };
-  if (q.view === "week") {
-    const target = court ?? courts[0];
-    const days = Array.from({ length: 7 }, (_, i) => addDays(first, i));
-    return { ...base, court: target ?? null, columns: target ? days.map((d) => column(target, d, d)) : [], days: noDays };
-  }
-  const monthDays = Array.from({ length: Number(last.slice(8)) }, (_, i) => addDays(first, i));
+  if (q.view === "week") return weekView(base, court ?? courts[0], first, column, noDays);
+  return monthView(base, court, scope, first, last, column);
+}
+
+type Column = (c: CourtWithSchedules, d: string, label: string) => CalendarColumn;
+type Base = { view: View; date: string; first: string; last: string; courts: CourtWithSchedules[] };
+
+function weekView(base: Base, target: CourtWithSchedules | undefined, first: string, column: Column, noDays: { date: string; stats: DayStats }[]) {
+  const columns = target ? daysFrom(first, 7).map((d) => column(target, d, d)) : [];
+  return { ...base, court: target ?? null, columns, days: noDays };
+}
+
+function monthView(base: Base, court: CourtWithSchedules | undefined, scope: CourtWithSchedules[], first: string, last: string, column: Column) {
   return {
     ...base,
     court: court ?? null,
     columns: [] as CalendarColumn[],
-    days: monthDays.map((d) => ({ date: d, stats: dayStats(scope.map((c) => column(c, d, c.name))) })),
+    days: daysFrom(first, Number(last.slice(8))).map((d) => ({ date: d, stats: dayStats(scope.map((c) => column(c, d, c.name))) })),
   };
 }

@@ -9,14 +9,19 @@
     "configFile": "vitest.config.mts"
   },
   "coverageAnalysis": "perTest",
-  "concurrency": 1,
+  "concurrency": 4,
   "timeoutMS": 60000,
   "mutate": [
     "src/modules/availability/engine.ts",
-    "src/modules/calendar/grid.ts",
+    "src/modules/calendar/{grid,service}.ts",
+    "src/modules/analytics/{period,metrics,reports}.ts",
     "src/modules/subscriptions/access.ts",
-    "src/shared/utils/*.ts",
-    "src/modules/analytics/{period,metrics}.ts"
+    "src/shared/utils/{phone,time}.ts",
+    "src/modules/bookings/service.ts",
+    "src/modules/public-booking/service.ts",
+    "src/modules/customers/{service,resolve}.ts",
+    "src/modules/employees/service.ts",
+    "src/modules/domains/service.ts"
   ],
   "reporters": [
     "clear-text",
@@ -31,5 +36,17 @@
   },
   "tempDirName": ".stryker-tmp",
   "cleanTempDir": true,
-  "ignoreStatic": true
+  "ignoreStatic": true,
+  "mutator": {
+    "excludedMutations": [
+      "StringLiteral"
+    ]
+  },
+  "thresholds": {
+    "high": 90,
+    "low": 85,
+    "break": 85
+  },
+  "incremental": true,
+  "incrementalFile": "reports/stryker-incremental.json"
 }

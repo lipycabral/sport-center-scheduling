@@ -1,26 +1,30 @@
 # Qualidade do código (2026-12-12)
 
-Medido sobre `src` (155 arquivos, cerca de 6.200 linhas, sem o código gerado do Prisma).
+Medido sobre `src` (155 arquivos, cerca de 5.800 linhas, sem o código gerado do Prisma).
 
 ## Comandos
-- `npm run test:coverage`: cobertura (unitários e integração).
+- `npm run test:coverage`: cobertura (unitários, integração e telas).
 - `npm run deps:cycles`: ciclos de dependência (madge).
-- `npm run test:mutation`: teste de mutação (Stryker). Edite `mutate` em `stryker.config.json` para escolher os arquivos. Roda com 1 processo porque os testes de integração dividem o banco. O `argon2` é trocado por um dublê só nesse modo (`STRYKER_ACTIVE`), porque o módulo nativo derruba o processo do Stryker.
+- `npm run test:mutation`: teste de mutação (Stryker), 4 de concorrência, modo incremental (`reports/stryker-incremental.json`). A primeira rodada leva cerca de 16 min; as seguintes só refazem o que mudou (1 a 7 min).
+- `npm run test:mutation:changed`: muta só os arquivos de `src/modules`, `src/shared` e `src/infrastructure` alterados no git (`npm run test:mutation:changed -- origin/main` compara com outra base).
+- Cada worker do Stryker usa o próprio banco (`sport_center_test_w0`, `_w1`...), criado pelo `global-setup`. O `argon2` é trocado por um dublê só nesse modo (`STRYKER_ACTIVE`), porque o módulo nativo derruba o processo do Stryker.
+- O `docker-compose.yml` sobe o Postgres com `fsync=off` e `max_connections=200`. Só para desenvolvimento e teste.
 
-## Cobertura (unitários e integração, 223 testes)
-Total: 64% das linhas, porque páginas e rotas (`src/app`, 16%) só são exercitadas pelos 29 testes e2e, que não entram na medição. Fora de `src/app`:
+## Testes
+305 testes unitários, de integração e de tela (37 arquivos) mais 29 e2e. Os de tela (`tests/ui`) chamam os componentes de servidor e as ações direto no Vitest, com `next/headers`, `next/navigation` e `next/cache` simulados em `tests/support/next-mocks.ts`. Chaves de rate limit ficam gravadas no banco de teste; testes novos usam IP e e-mail únicos.
+
+## Cobertura (unitários, integração e telas)
+Linhas 94,2%, instruções 91,8%, ramos 85,2%, funções 92,2%. Todas acima da meta de 85%.
 
 | Área | Linhas |
 |---|---|
-| analytics, availability, bookings, calendar, public-booking, subscriptions, infrastructure/security, storage, vercel | 100% |
-| tenants | 99% |
-| domains | 95% |
-| courts | 94% |
-| customers | 92% |
-| employees | 90% |
-| auth | 82% |
-| infrastructure/email | 42% (driver de desenvolvimento) |
-| proxy.ts | 0% (coberto só por e2e) |
+| analytics, availability, bookings, calendar, public-booking, subscriptions, courts, infrastructure/security, storage, vercel, proxy | 100% |
+| auth | 98,5% |
+| tenants | 98,6% |
+| domains | 97,4% |
+| employees | 96,7% |
+| customers | 92,2% |
+| `src/app` (páginas e rotas) | 85,6% |
 
 ## Dependências
 - Nenhum ciclo entre arquivos (madge, 154 arquivos).
@@ -33,46 +37,33 @@ Total: 64% das linhas, porque páginas e rotas (`src/app`, 16%) só são exercit
 Maior arquivo: `bookings/service.ts` com 256 linhas. Nenhum módulo de domínio passa de 260 linhas. Os maiores arquivos de página têm 197 linhas (`courts/[id]/page.tsx`).
 
 ## Complexidade ciclomática
-302 funções medidas. 35 têm 8 ou mais e 22 têm 10 ou mais. Nenhuma passa de 3 níveis de aninhamento; só `validatePlacement` tem mais de 4 parâmetros (6). As mais altas:
-
-| Complexidade | Função |
-|---|---|
-| 25 → 14 | `CourtPage`, seções movidas para `courts/court-sections.tsx` |
-| 24 | `BookPage` |
-| 21 → 15 | `getCalendar`, dividida em `rangeOf`, `clipTo` e `buildColumn` (13); o ESLint conta cada `?.` e `??` |
-| 20 | `CalendarPage` |
-| 14 | `authenticate` |
-
-Quase tudo acima de 10 é página, onde o JSX condicional soma ramos. `getCalendar` e `CourtPage` foram refatoradas em 2026-12-12; os números novos estão na tabela. A próxima é `BookPage` (24).
+347 funções, média 3,7, máxima 10. O ESLint falha acima de 10 (`complexity` em `eslint.config.mjs`). Eram 304 funções com média 4,2 e 17 acima de 10; as páginas grandes foram divididas em arquivos de partes (`*-parts.tsx`, `*-sections.tsx`) e `buildReport`, `loadUser` e `getCalendar` viraram funções pequenas.
 
 ## Teste de mutação (Stryker)
-Primeira rodada, lógica pura:
+Pontuação geral 93,2% (meta 85%, `break` em 85), com 15 arquivos de regra de negócio e 2.145 mutantes. Mutantes de texto (`StringLiteral`) ficam fora da conta; mensagens de erro e rótulos não valem teste.
 
 | Arquivo | Pontuação |
 |---|---|
-| availability/engine | 96% |
-| subscriptions/access | 100% |
-| calendar/grid | 88% |
-| shared/utils/time | 86% |
-| analytics/metrics | 82% |
-| analytics/period | 76%, depois 91% com testes novos |
-| shared/utils/phone | 67%, depois 75% |
+| subscriptions/access, customers/resolve | 100% |
+| analytics/reports | 98% |
+| availability/engine | 97% |
+| analytics/metrics | 96% |
+| analytics/period, shared/utils/time, bookings/service | 94% a 95% |
+| calendar/grid | 92% |
+| customers/service, domains/service | 91% |
+| employees/service, public-booking/service, shared/utils/phone | 89% |
+| calendar/service | 87,5% |
 
-Rodada final, serviços com banco, depois de testes de fronteira (`booking-boundaries.test.ts`, `calendar.test.ts`):
+Os sobreviventes restantes são equivalentes: guardas redundantes (filtro de curso e de período repetidos em `itemsFor`, `count !== 1` depois de `updateMany` atômico), `select: {}` que o Prisma trata como "todos os campos", caminhos de corrida de unicidade (`P2002`) e regex sem âncora que não muda o resultado.
 
-| Arquivo | Pontuação |
-|---|---|
-| calendar/service | 81% |
-| bookings/service | 71% |
-| public-booking/service | 73% |
-
-Sobram 7 mutantes de condição em `bookings/service` e `calendar/service`, todos equivalentes (guardas redundantes cobertas por outra verificação, como o `count !== 1` depois do `updateMany` atômico) ou sem efeito observável. O restante são textos de mensagem e formato de payload, que não valem teste.
+Por que demora e como acelerar: 2.145 mutantes, cada um roda os testes que o cobrem contra um Postgres real. Em série eram cerca de 70 min. Com um banco por worker e 4 processos, a rodada completa cai para cerca de 16 min, e o modo incremental reduz as seguintes a minutos.
 
 ## Achados da revisão e destino
 Corrigidos:
 - `setBookingStatus` não era atômico: agora reivindica a transição com `updateMany` condicionado ao status lido (teste de corrida com 10 pedidos).
 - O job que conclui reservas registrava evento para reservas que não foram concluídas por corrida com cancelamento: agora usa `updateManyAndReturn`.
 - Removida a página `[section]`, sem uso.
+- A página da plataforma listava todos os estabelecimentos; agora mostra os 200 mais recentes (com 19 mil no banco de teste levava 8,8 s).
 
 Aceitos ou para depois:
 - `clientIp` confia no primeiro `x-forwarded-for`. Na Vercel o cabeçalho é reescrito pela plataforma. Fora dela, o limite de taxa por IP seria contornável.
