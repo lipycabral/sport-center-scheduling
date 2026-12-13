@@ -71,6 +71,14 @@ describe("createRecurringBookings", () => {
     expect(await prisma.booking.count({ where: { recurrenceGroupId: { not: null }, courtId: court.id } })).toBe(0);
   });
 
+  it("needs exactly one of customerId or customer", async () => {
+    const { w, court } = await setup();
+    const withoutCustomer = { ...input(court.id, "2031-03-13T19:00", { frequency: "WEEKLY", repeats: 1 }), customer: undefined };
+    await expect(createRecurringBookings(w, withoutCustomer)).rejects.toMatchObject({ status: 422 });
+    const both = { ...input(court.id, "2031-03-13T19:00", { frequency: "WEEKLY", repeats: 1 }), customerId: "00000000-0000-4000-8000-000000000000" };
+    await expect(createRecurringBookings(w, both)).rejects.toMatchObject({ status: 422 });
+  });
+
   it("validates the number of repeats and the frequency", async () => {
     const { w, court } = await setup();
     for (const recurrence of [{ frequency: "WEEKLY", repeats: 0 }, { frequency: "WEEKLY", repeats: 53 }, { frequency: "DAILY", repeats: 2 }]) {

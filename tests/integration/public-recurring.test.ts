@@ -37,6 +37,20 @@ describe("public recurring bookings", () => {
     expect(await prisma.booking.count({ where: { recurrenceGroupId: r.groupId, source: "PUBLIC" } })).toBe(3);
   });
 
+  it("lists only the bookings of the requested series, in date order", async () => {
+    const { host, court } = await setup();
+    const a = await createPublicRecurringBookings(host, freshIp(), body(court.id, `${D}T19:00`, { frequency: "WEEKLY", repeats: 2 }));
+    const b = await createPublicRecurringBookings(host, freshIp(), body(court.id, `${D}T20:00`, { frequency: "WEEKLY", repeats: 1 }));
+    const first = await getPublicSeries(a.groupId);
+    const second = await getPublicSeries(b.groupId);
+    expect(first.bookings).toHaveLength(3);
+    expect(second.bookings).toHaveLength(2);
+    expect(second.bookings.map((x) => x.token)).not.toContain(first.bookings[0].token);
+    const times = first.bookings.map((x) => x.startAt.getTime());
+    expect(times).toEqual([...times].sort((x, y) => x - y));
+    expect(first).toMatchObject({ court: "Quadra 1", customerName: "Maria Souza" });
+  });
+
   it("monthly keeps the position in the month and reports months without it", async () => {
     const { host, court } = await setup();
     const r = await createPublicRecurringBookings(host, freshIp(), body(court.id, `2031-07-31T19:00`, { frequency: "MONTHLY", repeats: 3 }));
