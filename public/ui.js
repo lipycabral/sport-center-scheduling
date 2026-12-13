@@ -27,6 +27,16 @@
     d.showModal();
     no.focus();
   }
+  var BUSY = '[aria-busy="true"], [data-loading]';
+  function block(e) {
+    if (!document.querySelector(BUSY)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("a[href], button, summary, [role=button], label, select")) block(e);
+  }, true);
+  document.addEventListener("submit", block, true);
   document.addEventListener("submit", function (e) {
     var s = e.submitter;
     if (!s || !s.hasAttribute("data-confirm") || s.__confirmed) return;

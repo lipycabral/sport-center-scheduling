@@ -8,7 +8,7 @@ function Overlay() {
   const { pending } = useLinkStatus();
   if (!pending) return null;
   return (
-    <span className="absolute inset-0 grid place-items-center rounded-[inherit] bg-white/70" role="status" aria-label="Carregando">
+    <span className="absolute inset-0 grid place-items-center rounded-[inherit] bg-white/70" role="status" aria-label="Carregando" data-loading>
       <Loader2 className="size-5 animate-spin" aria-hidden />
     </span>
   );

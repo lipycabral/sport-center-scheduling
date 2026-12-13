@@ -41,7 +41,7 @@ export function DayPicker({ courtId, date, today, prev, next, children }: Props)
           Próximo dia {busy(next) ? spin : "›"}
         </button>
       </nav>
-      <div className={pending ? "pointer-events-none flex flex-col gap-3 opacity-50 transition-opacity" : "flex flex-col gap-3 transition-opacity"} aria-busy={pending}>
+      <div className={pending ? "pointer-events-none flex flex-col gap-3" : "flex flex-col gap-3"} aria-busy={pending}>
         {children}
       </div>
     </>
