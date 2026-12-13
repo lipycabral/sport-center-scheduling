@@ -10,6 +10,7 @@ export const SKIP_LABEL: Record<string, string> = {
   TOO_SOON: "antecedência mínima não respeitada",
   TOO_FAR: "além do limite de dias futuros",
   DURATION: "duração não permitida",
+  LIMIT: "limite de reservas ativas atingido",
 };
 
 type Skipped = { date: string | null; month: string; reason: string };
@@ -25,4 +26,15 @@ export function decodeSkipped(raw: string | undefined) {
     .map((part) => ENTRY.exec(part))
     .filter((m): m is RegExpExecArray => m !== null)
     .map((m) => ({ key: m[1], reason: m[2] }));
+}
+
+const ORDINAL = ["", "1ª", "2ª", "3ª", "4ª", "5ª"];
+
+export function skippedLine(key: string, reason: string, nth: number, weekday: number) {
+  const [y, m, d] = key.split("-").map(Number);
+  if (reason === "NO_SUCH_DATE") {
+    const month = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
+    return `${month}: não tem a ${ORDINAL[nth]} ${WEEKDAYS[weekday]} do mês.`;
+  }
+  return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}: ${SKIP_LABEL[reason] ?? "não foi possível reservar"}.`;
 }

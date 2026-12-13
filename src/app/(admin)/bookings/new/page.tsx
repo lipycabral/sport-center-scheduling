@@ -4,7 +4,7 @@ import { requirePermission } from "@/modules/auth/session";
 import { listCourts } from "@/modules/courts/service";
 import { createBookingAction } from "../actions";
 import { BookingFields } from "../booking-fields";
-import { RecurrenceFields } from "../recurrence-fields";
+import { RecurrenceFields } from "@/components/recurrence-fields";
 import { BOOKING_ERRORS } from "../error-messages";
 import { Toast } from "@/components/toast";
 import { SubmitButton } from "@/components/submit-button";

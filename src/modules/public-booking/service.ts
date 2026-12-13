@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { isExclusionViolation } from "@/infrastructure/database/errors";
 import { lockCourt } from "@/infrastructure/database/locks";
@@ -8,12 +8,14 @@ import { prisma } from "@/lib/prisma";
 import { checkWindow, computeSlots } from "@/modules/availability/engine";
 import { engineInputFor, getDaySlots, type AvailabilityDb } from "@/modules/availability/service";
 import { customerInputSchema, findOrCreateCustomer } from "@/modules/customers/resolve";
+import { PUBLIC_MAX_REPEATS } from "./limits";
+import { repeatDates } from "@/modules/bookings/recurrence";
 import { accessState } from "@/modules/subscriptions/access";
 import { resolveTenantByHost } from "@/modules/tenants/resolve-host";
-import { conflict, forbidden, notFound, validationError } from "@/shared/errors/app-error";
+import { AppError, conflict, forbidden, notFound, validationError } from "@/shared/errors/app-error";
 import { parse } from "@/shared/http/validate";
 import { normalizeBrazilianMobile } from "@/shared/utils/phone";
-import { localDateOf } from "@/shared/utils/time";
+import { localDateOf, localToUtc, utcToLocalInput } from "@/shared/utils/time";
 
 const plain = (v: unknown) => JSON.parse(JSON.stringify(v));
 
@@ -34,7 +36,11 @@ async function resolvePublicTenantByToken(token: string) {
   if (!parsed.success) throw notFound("Booking not found");
   const row = await prisma.booking.findUnique({ where: { publicToken: parsed.data }, select: { tenantId: true } });
   if (!row) throw notFound("Booking not found");
-  const tenant = await prisma.tenant.findFirst({ where: { id: row.tenantId, status: "ACTIVE" }, include: { settings: true, subscription: true } });
+  return resolvePublicTenantById(row.tenantId);
+}
+
+async function resolvePublicTenantById(tenantId: string) {
+  const tenant = await prisma.tenant.findFirst({ where: { id: tenantId, status: "ACTIVE" }, include: { settings: true, subscription: true } });
   if (!tenant) throw notFound("Booking not found");
   const { subscription, ...rest } = tenant;
   const built = buildPublic(rest, subscription ? accessState(subscription) : null);
@@ -77,17 +83,11 @@ const publicBookingSchema = z.object({
   customer: customerInputSchema,
 });
 
-export async function createPublicBooking(host: string | null | undefined, ip: string, input: unknown, now = new Date()) {
-  const p = await resolvePublicTenant(host);
-  const data = parse(publicBookingSchema, input);
-  const phone = normalizeBrazilianMobile(data.customer.phone);
-  if (!phone) throw validationError([{ path: ["customer", "phone"], message: "Invalid Brazilian mobile number" }]);
+type PublicBookingData = z.infer<typeof publicBookingSchema>;
 
-  await rateLimit(`public-booking:ip:${ip}`, 20, 3600, now);
-  await rateLimit(`public-booking:phone:${p.tenant.id}:${phone}`, 10, 3600, now);
-
+async function placePublicBooking(p: Public, phone: string, data: PublicBookingData, now: Date, recurrenceGroupId?: string) {
   try {
-    const booking = await p.db.$transaction(async (tx) => {
+    return await p.db.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`${p.tenant.id}:${phone}`}, 0))`;
       await lockCourt(tx, data.courtId);
 
@@ -118,18 +118,94 @@ export async function createPublicBooking(host: string | null | undefined, ip: s
           totalAmount: court.hourlyPrice.mul(minutes).div(60).toDecimalPlaces(2),
           source: "PUBLIC",
           publicToken: randomBytes(16).toString("hex"),
+          recurrenceGroupId: recurrenceGroupId ?? null,
         } as never,
       });
       await tx.bookingEvent.create({
-        data: { tenantId: p.tenant.id, bookingId: created.id, type: "CREATED", data: plain({ source: "PUBLIC", startAt: slot.startAt, endAt: slot.endAt }) } as never,
+        data: { tenantId: p.tenant.id, bookingId: created.id, type: "CREATED", data: plain({ source: "PUBLIC", startAt: slot.startAt, endAt: slot.endAt, ...(recurrenceGroupId ? { recurrenceGroupId } : {}) }) } as never,
       });
       return created;
     });
-    return { token: booking.publicToken };
   } catch (err) {
     if (isExclusionViolation(err)) throw conflict("Time slot is no longer available");
     throw err;
   }
+}
+
+async function guardPublicRequest(p: Public, ip: string, data: PublicBookingData, now: Date) {
+  const phone = normalizeBrazilianMobile(data.customer.phone);
+  if (!phone) throw validationError([{ path: ["customer", "phone"], message: "Invalid Brazilian mobile number" }]);
+  await rateLimit(`public-booking:ip:${ip}`, 20, 3600, now);
+  await rateLimit(`public-booking:phone:${p.tenant.id}:${phone}`, 10, 3600, now);
+  return phone;
+}
+
+export async function createPublicBooking(host: string | null | undefined, ip: string, input: unknown, now = new Date()) {
+  const p = await resolvePublicTenant(host);
+  const data = parse(publicBookingSchema, input);
+  const phone = await guardPublicRequest(p, ip, data, now);
+  const booking = await placePublicBooking(p, phone, data, now);
+  return { token: booking.publicToken };
+}
+
+const publicRecurringSchema = publicBookingSchema.extend({
+  recurrence: z.object({ frequency: z.enum(["WEEKLY", "MONTHLY"]), repeats: z.coerce.number().int().min(1).max(PUBLIC_MAX_REPEATS) }),
+});
+
+function publicSkipReason(err: unknown): string | null {
+  if (!(err instanceof AppError)) return null;
+  if (err.status === 422) return "CLOSED";
+  if (err.status !== 409) return null;
+  return err.message.includes("limit") ? "LIMIT" : "CONFLICT";
+}
+
+// The first date must succeed; later dates are tried one by one and the phone limit of active bookings still applies to the whole series.
+export async function createPublicRecurringBookings(host: string | null | undefined, ip: string, input: unknown, now = new Date()) {
+  const p = await resolvePublicTenant(host);
+  const { recurrence, ...data } = parse(publicRecurringSchema, input);
+  const phone = await guardPublicRequest(p, ip, data, now);
+  const groupId = randomUUID();
+  const first = await placePublicBooking(p, phone, data, now, groupId);
+  const bookings = [first];
+  const skipped: { date: string | null; month: string; reason: string }[] = [];
+
+  const local = utcToLocalInput(data.startAt, p.timezone);
+  for (const repeat of repeatDates(local.slice(0, 10), recurrence.frequency, recurrence.repeats)) {
+    if (repeat.date === null) {
+      skipped.push({ date: null, month: repeat.month, reason: "NO_SUCH_DATE" });
+      continue;
+    }
+    const startAt = localToUtc(`${repeat.date}T${local.slice(11, 16)}`, p.timezone)!;
+    try {
+      bookings.push(await placePublicBooking(p, phone, { ...data, startAt }, now, groupId));
+    } catch (err) {
+      const reason = publicSkipReason(err);
+      if (!reason) throw err;
+      skipped.push({ date: repeat.date, month: repeat.date.slice(0, 7), reason });
+    }
+  }
+  return { token: first.publicToken, groupId, count: bookings.length, skipped };
+}
+
+export async function getPublicSeries(groupId: string) {
+  const id = z.string().uuid().safeParse(groupId);
+  if (!id.success) throw notFound("Series not found");
+  const first = await prisma.booking.findFirst({ where: { recurrenceGroupId: id.data }, select: { tenantId: true } });
+  if (!first) throw notFound("Series not found");
+  const p = await resolvePublicTenantById(first.tenantId);
+  const bookings = await p.db.booking.findMany({
+    where: { recurrenceGroupId: id.data },
+    orderBy: { startAt: "asc" },
+    include: { court: { select: { name: true } }, customer: { select: { name: true } } },
+  });
+  if (bookings.length === 0) throw notFound("Series not found");
+  return {
+    tenant: { name: p.tenant.name, timezone: p.timezone },
+    court: bookings[0].court.name,
+    customerName: bookings[0].customer.name,
+    firstStartAt: bookings[0].startAt,
+    bookings: bookings.map((b) => ({ token: b.publicToken, startAt: b.startAt, status: b.status, totalAmount: b.totalAmount.toString() })),
+  };
 }
 
 async function bookingByToken(p: Public, token: string) {

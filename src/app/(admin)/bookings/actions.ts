@@ -4,7 +4,7 @@ import { runAction } from "@/modules/auth/action";
 import { cancelBooking, createBooking, createRecurringBookings, setBookingStatus, updateBooking } from "@/modules/bookings/service";
 import { parseId } from "@/shared/utils/ids";
 import { localToUtc } from "@/shared/utils/time";
-import { encodeSkipped } from "./recurrence-labels";
+import { encodeSkipped } from "@/shared/utils/recurrence-labels";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "");
 const instant = (form: FormData, tz: string) => localToUtc(`${text(form, "date")}T${text(form, "time")}`, tz)?.toISOString() ?? "";

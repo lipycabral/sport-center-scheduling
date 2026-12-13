@@ -10,18 +10,7 @@ import { brl } from "@/shared/utils/money";
 import { Toast } from "@/components/toast";
 import { dateTimeFormatter } from "../../../page-helpers";
 import { STATUS_LABEL } from "../../error-messages";
-import { SKIP_LABEL, WEEKDAYS, decodeSkipped } from "../../recurrence-labels";
-
-const ORDINAL = ["", "1ª", "2ª", "3ª", "4ª", "5ª"];
-
-function skippedLine(key: string, reason: string, nth: number, weekday: number) {
-  const [y, m, d] = key.split("-").map(Number);
-  if (reason === "NO_SUCH_DATE") {
-    const month = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
-    return `${month}: não tem a ${ORDINAL[nth]} ${WEEKDAYS[weekday]} do mês.`;
-  }
-  return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}: ${SKIP_LABEL[reason] ?? "não foi possível reservar"}.`;
-}
+import { decodeSkipped, skippedLine } from "@/shared/utils/recurrence-labels";
 
 export default async function SeriesPage({ params, searchParams }: { params: Promise<{ groupId: string }>; searchParams: Promise<Record<string, string>> }) {
   const auth = await pageAuth();

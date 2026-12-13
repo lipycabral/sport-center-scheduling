@@ -3,7 +3,8 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppError } from "@/shared/errors/app-error";
-import { cancelPublicBookingByToken, createPublicBooking } from "@/modules/public-booking/service";
+import { encodeSkipped } from "@/shared/utils/recurrence-labels";
+import { cancelPublicBookingByToken, createPublicBooking, createPublicRecurringBookings } from "@/modules/public-booking/service";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "");
 
@@ -20,12 +21,18 @@ export async function createPublicBookingAction(form: FormData) {
   let target: string;
   try {
     if (text(form, "consent") !== "on") throw new AppError("VALIDATION_ERROR", 422, "Consent required");
-    const { token } = await createPublicBooking(host, ip, {
+    const booking = {
       courtId,
       startAt,
       customer: { name: text(form, "name"), phone: text(form, "phone"), email: text(form, "email") },
-    });
-    target = `/book/${token}?ok=created`;
+    };
+    const frequency = text(form, "recurrence");
+    if (frequency === "WEEKLY" || frequency === "MONTHLY") {
+      const series = await createPublicRecurringBookings(host, ip, { ...booking, recurrence: { frequency, repeats: text(form, "repeats") } });
+      target = `/book/series/${series.groupId}?ok=created${series.skipped.length ? `&skipped=${encodeSkipped(series.skipped)}` : ""}`;
+    } else {
+      target = `/book/${(await createPublicBooking(host, ip, booking)).token}?ok=created`;
+    }
   } catch (err) {
     if (!(err instanceof AppError)) throw err;
     const back = new URLSearchParams({ courtId, date, startAt, error: err.code });

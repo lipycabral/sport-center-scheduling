@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { weekdayOf } from "@/shared/utils/time";
-import { WEEKDAYS } from "./recurrence-labels";
+import { WEEKDAYS } from "@/shared/utils/recurrence-labels";
 
 type Frequency = "" | "WEEKLY" | "MONTHLY";
 const ORDINAL = ["", "1ª", "2ª", "3ª", "4ª", "5ª"];
@@ -22,21 +22,21 @@ function summary(frequency: Frequency, repeats: number, date: string, time: stri
   return `Todo mês na ${when}${at}, por mais ${plural(repeats, "mês", "meses")} (${total}).${extra}`;
 }
 
-export function RecurrenceFields() {
+export function RecurrenceFields({ fixed, max = 52 }: { fixed?: { date: string; time: string }; max?: number }) {
   const root = useRef<HTMLFieldSetElement>(null);
   const [frequency, setFrequency] = useState<Frequency>("");
   const [repeats, setRepeats] = useState(4);
-  const [when, setWhen] = useState({ date: "", time: "" });
+  const [when, setWhen] = useState(fixed ?? { date: "", time: "" });
 
   useEffect(() => {
     const form = root.current?.closest("form");
-    if (!form) return;
+    if (!form || fixed) return;
     const read = () => setWhen({ date: (form.elements.namedItem("date") as HTMLInputElement)?.value ?? "", time: (form.elements.namedItem("time") as HTMLInputElement)?.value ?? "" });
     read();
     const later = () => setTimeout(read, 0);
     form.addEventListener("input", later);
     return () => form.removeEventListener("input", later);
-  }, []);
+  }, [fixed]);
 
   return (
     <fieldset ref={root} className="flex flex-col gap-3 rounded-2xl border p-4">
@@ -51,7 +51,7 @@ export function RecurrenceFields() {
         </label>
         {frequency && (
           <label className="flex flex-col gap-1 text-sm">Quantas vezes além da primeira
-            <input name="repeats" type="number" min={1} max={52} required value={repeats} onChange={(e) => setRepeats(Math.min(52, Math.max(1, Number(e.target.value) || 1)))} className="!w-28" />
+            <input name="repeats" type="number" min={1} max={max} required value={repeats} onChange={(e) => setRepeats(Math.min(max, Math.max(1, Number(e.target.value) || 1)))} className="!w-28" />
           </label>
         )}
       </div>

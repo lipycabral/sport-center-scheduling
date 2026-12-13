@@ -1,4 +1,6 @@
 import { PendingLink } from "@/components/pending-link";
+import { RecurrenceFields } from "@/components/recurrence-fields";
+import { PUBLIC_MAX_REPEATS } from "@/modules/public-booking/limits";
 import type { getPublicInfo, getPublicSlots } from "@/modules/public-booking/service";
 import { brl } from "@/shared/utils/money";
 import { addDays } from "@/shared/utils/time";
@@ -116,6 +118,7 @@ export function DetailsForm({ info, court, chosen, date, color, time }: { info: 
         <label className="flex flex-col gap-1 text-sm font-medium">E-mail (opcional)
           <input name="email" type="email" autoComplete="email" className={field} />
         </label>
+        <RecurrenceFields fixed={{ date, time: time(chosen.startAt) }} max={PUBLIC_MAX_REPEATS} />
         {info.settings.cancellationPolicy && (
           <p className="rounded-xl bg-muted p-3 text-xs">Cancelamento: {info.settings.cancellationPolicy} Aviso mínimo: {info.settings.cancellationNoticeHours} h.</p>
         )}
