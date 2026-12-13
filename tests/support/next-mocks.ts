@@ -29,6 +29,7 @@ vi.mock("next/navigation", () => ({
     throw new NotFound();
   },
   usePathname: () => "/dashboard",
+  useRouter: () => ({ push: () => undefined }),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));

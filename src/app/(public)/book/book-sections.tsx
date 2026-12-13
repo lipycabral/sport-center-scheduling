@@ -3,6 +3,7 @@ import type { getPublicInfo, getPublicSlots } from "@/modules/public-booking/ser
 import { brl } from "@/shared/utils/money";
 import { addDays } from "@/shared/utils/time";
 import { createPublicBookingAction } from "./actions";
+import { DayPicker } from "./day-picker";
 import { SubmitButton } from "@/components/submit-button";
 
 const field = "";
@@ -78,29 +79,20 @@ export function SlotPicker({ court, slots, date, today, color, time }: { court: 
       <Steps current={2} color={color} />
       <h2 className="text-2xl font-bold">Escolha dia e horário</h2>
       <p className="text-sm font-medium text-muted-foreground">{court.name}</p>
-      <form method="get" className="flex flex-wrap items-end gap-3">
-        <input type="hidden" name="courtId" value={court.id} />
-        <label className="flex flex-col gap-1 text-sm font-semibold">Dia
-          <input type="date" name="date" min={today} defaultValue={date} className={field} />
-        </label>
-        <SubmitButton variant="outline" className="h-11" pendingText="Buscando...">Ver horários</SubmitButton>
-      </form>
-      <nav className="flex flex-wrap gap-2">
-        {date > today && <Link href={`/book?courtId=${court.id}&date=${addDays(date, -1)}`} className="tab">‹ Dia anterior</Link>}
-        <Link href={`/book?courtId=${court.id}&date=${addDays(date, 1)}`} className="tab">Próximo dia ›</Link>
-        <Link href="/book" className="tab">Trocar quadra</Link>
-      </nav>
+      <DayPicker key={date} courtId={court.id} date={date} today={today} prev={date > today ? addDays(date, -1) : null} next={addDays(date, 1)}>
       {slots.filter((s) => s.status === "AVAILABLE").length === 0 && <div className="empty"><strong>Sem horários livres neste dia</strong><span className="text-sm">Tente outro dia.</span></div>}
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {slots.filter((s) => s.status === "AVAILABLE").map((s) => (
           <li key={s.startAt.toISOString()}>
-            <Link href={`/book?courtId=${court.id}&date=${date}&startAt=${encodeURIComponent(s.startAt.toISOString())}`} className="chip block !rounded-2xl text-center" style={{ borderColor: color }}>
+            <Link href={`/book?courtId=${court.id}&date=${date}&startAt=${encodeURIComponent(s.startAt.toISOString())}`} className="chip block !rounded-lg text-center" style={{ borderColor: color }}>
               <strong className="block text-base">{time(s.startAt)}</strong>
               <span className="text-xs font-medium text-muted-foreground">{brl(s.price)}</span>
             </Link>
           </li>
         ))}
       </ul>
+      </DayPicker>
+      <Link href="/book" className="tab self-start">Trocar quadra</Link>
     </section>
   );
 }
