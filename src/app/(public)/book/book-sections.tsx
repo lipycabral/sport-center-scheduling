@@ -1,10 +1,26 @@
 import Link from "next/link";
 import type { getPublicInfo, getPublicSlots } from "@/modules/public-booking/service";
+import { brl } from "@/shared/utils/money";
 import { addDays } from "@/shared/utils/time";
 import { createPublicBookingAction } from "./actions";
 import { SubmitButton } from "@/components/submit-button";
 
 const field = "";
+const STEPS = ["Quadra", "Horário", "Seus dados"];
+
+export function Steps({ current, color }: { current: 1 | 2 | 3; color: string }) {
+  return (
+    <ol className="flex items-center gap-2 text-xs font-semibold text-muted-foreground" aria-label="Etapas">
+      {STEPS.map((label, i) => (
+        <li key={label} className={`flex items-center gap-2 ${i + 1 === current ? "text-foreground" : ""}`} aria-current={i + 1 === current ? "step" : undefined}>
+          <span className={`grid size-6 place-items-center rounded-full ${i + 1 <= current ? "text-white" : "bg-secondary"}`} style={i + 1 <= current ? { backgroundColor: color } : undefined}>{i + 1}</span>
+          {label}
+          {i < STEPS.length - 1 && <span className="h-px w-6 bg-border" aria-hidden />}
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 type Info = Awaited<ReturnType<typeof getPublicInfo>>;
 type Slots = Awaited<ReturnType<typeof getPublicSlots>>["slots"];
@@ -30,8 +46,9 @@ export function Header({ info, color }: { info: Info; color: string }) {
 export function CourtList({ info }: { info: Info }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-2xl font-bold">1. Escolha a quadra</h2>
-      {info.courts.length === 0 && <p className="text-sm">Nenhuma quadra disponível.</p>}
+      <Steps current={1} color={info.settings.primaryColor} />
+      <h2 className="text-2xl font-bold">Escolha a quadra</h2>
+      {info.courts.length === 0 && <div className="empty"><strong>Nenhuma quadra disponível</strong><span className="text-sm">Volte mais tarde.</span></div>}
       <ul className="flex flex-col gap-3">
         {info.courts.map((c) => (
           <li key={c.id}>
@@ -46,7 +63,7 @@ export function CourtList({ info }: { info: Info }) {
                 <span className="text-lg font-bold">{c.name}</span>
                 <span className="text-sm text-muted-foreground">{c.sportType} · {c.defaultDurationMinutes} min</span>
               </span>
-              <span className="pr-2 text-right"><strong className="block text-lg">R$ {c.hourlyPrice.toString()}</strong><span className="text-xs text-muted-foreground">por hora</span></span>
+              <span className="pr-2 text-right"><strong className="block text-lg">{brl(c.hourlyPrice)}</strong><span className="text-xs text-muted-foreground">por hora</span></span>
             </Link>
           </li>
         ))}
@@ -58,25 +75,28 @@ export function CourtList({ info }: { info: Info }) {
 export function SlotPicker({ court, slots, date, today, color, time }: { court: Court; slots: Slots; date: string; today: string; color: string; time: Time }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-2xl font-bold">2. Escolha dia e horário · {court.name}</h2>
-      <form method="get" className="flex flex-wrap items-end gap-2">
+      <Steps current={2} color={color} />
+      <h2 className="text-2xl font-bold">Escolha dia e horário</h2>
+      <p className="text-sm font-medium text-muted-foreground">{court.name}</p>
+      <form method="get" className="flex flex-wrap items-end gap-3">
         <input type="hidden" name="courtId" value={court.id} />
-        <label className="flex flex-col text-sm">Dia
+        <label className="flex flex-col gap-1 text-sm font-semibold">Dia
           <input type="date" name="date" min={today} defaultValue={date} className={field} />
         </label>
         <SubmitButton variant="outline" className="h-11" pendingText="Buscando...">Ver horários</SubmitButton>
       </form>
-      <nav className="flex flex-wrap gap-4 text-sm font-medium">
-        {date > today && <Link href={`/book?courtId=${court.id}&date=${addDays(date, -1)}`} className="underline">Dia anterior</Link>}
-        <Link href={`/book?courtId=${court.id}&date=${addDays(date, 1)}`} className="underline">Próximo dia</Link>
-        <Link href="/book" className="underline">Trocar quadra</Link>
+      <nav className="flex flex-wrap gap-2">
+        {date > today && <Link href={`/book?courtId=${court.id}&date=${addDays(date, -1)}`} className="tab">‹ Dia anterior</Link>}
+        <Link href={`/book?courtId=${court.id}&date=${addDays(date, 1)}`} className="tab">Próximo dia ›</Link>
+        <Link href="/book" className="tab">Trocar quadra</Link>
       </nav>
-      {slots.filter((s) => s.status === "AVAILABLE").length === 0 && <p className="text-sm">Sem horários livres neste dia.</p>}
-      <ul className="flex flex-wrap gap-2">
+      {slots.filter((s) => s.status === "AVAILABLE").length === 0 && <div className="empty"><strong>Sem horários livres neste dia</strong><span className="text-sm">Tente outro dia.</span></div>}
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {slots.filter((s) => s.status === "AVAILABLE").map((s) => (
           <li key={s.startAt.toISOString()}>
-            <Link href={`/book?courtId=${court.id}&date=${date}&startAt=${encodeURIComponent(s.startAt.toISOString())}`} className="chip" style={{ borderColor: color }}>
-              {time(s.startAt)} · R$ {s.price}
+            <Link href={`/book?courtId=${court.id}&date=${date}&startAt=${encodeURIComponent(s.startAt.toISOString())}`} className="chip block !rounded-2xl text-center" style={{ borderColor: color }}>
+              <strong className="block text-base">{time(s.startAt)}</strong>
+              <span className="text-xs font-medium text-muted-foreground">{brl(s.price)}</span>
             </Link>
           </li>
         ))}
@@ -88,19 +108,20 @@ export function SlotPicker({ court, slots, date, today, color, time }: { court: 
 export function DetailsForm({ info, court, chosen, date, color, time }: { info: Info; court: Court; chosen: Slots[number]; date: string; color: string; time: Time }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-2xl font-bold">3. Seus dados</h2>
-      <p className="text-sm font-medium text-muted-foreground">{court.name} · {date.split("-").reverse().join("/")} das {time(chosen.startAt)} às {time(chosen.endAt)} · R$ {chosen.price}</p>
+      <Steps current={3} color={color} />
+      <h2 className="text-2xl font-bold">Seus dados</h2>
+      <p className="text-sm font-medium text-muted-foreground">{court.name} · {date.split("-").reverse().join("/")} das {time(chosen.startAt)} às {time(chosen.endAt)} · {brl(chosen.price)}</p>
       <form action={createPublicBookingAction} className="card flex flex-col gap-4 p-5 sm:p-6">
         <input type="hidden" name="courtId" value={court.id} />
         <input type="hidden" name="date" value={date} />
         <input type="hidden" name="startAt" value={chosen.startAt.toISOString()} />
-        <label className="flex flex-col gap-1 text-sm">Nome
+        <label className="flex flex-col gap-1 text-sm font-medium">Nome
           <input name="name" required minLength={2} autoComplete="name" className={field} />
         </label>
-        <label className="flex flex-col gap-1 text-sm">Celular com DDD
+        <label className="flex flex-col gap-1 text-sm font-medium">Celular com DDD
           <input name="phone" data-mask="phone" maxLength={15} required inputMode="tel" autoComplete="tel" placeholder="(68) 99999-9999" className={field} />
         </label>
-        <label className="flex flex-col gap-1 text-sm">E-mail (opcional)
+        <label className="flex flex-col gap-1 text-sm font-medium">E-mail (opcional)
           <input name="email" type="email" autoComplete="email" className={field} />
         </label>
         {info.settings.cancellationPolicy && (
@@ -114,7 +135,7 @@ export function DetailsForm({ info, court, chosen, date, color, time }: { info: 
           Concordo com o uso dos meus dados para esta reserva.
         </label>
         <SubmitButton size="lg" className="self-start px-8 font-bold text-white hover:opacity-90" style={{ backgroundColor: color }} pendingText="Confirmando reserva...">Confirmar reserva</SubmitButton>
-        <Link href={`/book?courtId=${court.id}&date=${date}`} className="text-sm underline">Voltar aos horários</Link>
+        <Link href={`/book?courtId=${court.id}&date=${date}`} className="text-sm font-medium text-primary hover:underline">‹ Voltar aos horários</Link>
       </form>
     </section>
   );

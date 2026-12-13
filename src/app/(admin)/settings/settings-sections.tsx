@@ -27,9 +27,9 @@ type Loaded = Awaited<ReturnType<typeof getSettings>>;
 export function SettingsForm({ loaded }: { loaded: Loaded }) {
   const { tenant, settings, primaryColor } = loaded;
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-medium">Estabelecimento e regras de agendamento</h2>
-      <form action={updateSettingsAction} className="grid gap-3 sm:grid-cols-2">
+    <section className="panel flex flex-col gap-3">
+      <h2>Estabelecimento</h2>
+      <form action={updateSettingsAction} className="grid gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">Nome
           <input name="name" required minLength={2} defaultValue={tenant.name} className={box} />
         </label>
@@ -48,11 +48,12 @@ export function SettingsForm({ loaded }: { loaded: Loaded }) {
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm">Cor da página pública
-          <input name="primaryColor" type="color" defaultValue={primaryColor} className="h-10 w-20 rounded border" />
+          <input name="primaryColor" type="color" defaultValue={primaryColor} className="!h-11 !w-24 !p-1" />
         </label>
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">Descrição
           <textarea name="description" rows={2} defaultValue={settings.description ?? ""} className={box} />
         </label>
+        <h3 className="mt-3 border-t pt-5 text-base font-bold sm:col-span-2">Regras de agendamento</h3>
         <label className="flex flex-col gap-1 text-sm">Antecedência mínima (min)
           <input name="minAdvanceMinutes" type="number" min={0} required defaultValue={settings.minAdvanceMinutes} className={box} />
         </label>
@@ -65,13 +66,14 @@ export function SettingsForm({ loaded }: { loaded: Loaded }) {
         <label className="flex flex-col gap-1 text-sm">Reservas futuras ativas por telefone
           <input name="maxActiveBookingsPerPhone" type="number" min={1} required defaultValue={settings.maxActiveBookingsPerPhone} className={box} />
         </label>
+        <h3 className="mt-3 border-t pt-5 text-base font-bold sm:col-span-2">Políticas</h3>
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">Política de cancelamento
           <textarea name="cancellationPolicy" rows={3} defaultValue={settings.cancellationPolicy ?? ""} className={box} />
         </label>
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">Política de privacidade
           <textarea name="privacyPolicy" rows={3} defaultValue={settings.privacyPolicy ?? ""} className={box} />
         </label>
-        <SubmitButton className="self-start">Salvar</SubmitButton>
+        <SubmitButton className="self-start" pendingText="Salvando...">Salvar configurações</SubmitButton>
       </form>
     </section>
   );
@@ -79,15 +81,15 @@ export function SettingsForm({ loaded }: { loaded: Loaded }) {
 
 export function LogoSection({ tenant }: { tenant: Loaded["tenant"] }) {
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-medium">Logotipo</h2>
+    <section className="panel flex flex-col gap-3">
+      <h2>Logotipo</h2>
       {tenant.logoUrl && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={tenant.logoUrl} alt="Logotipo" className="h-20 w-auto self-start rounded" />
+        <img src={tenant.logoUrl} alt="Logotipo" className="h-20 w-auto self-start rounded-xl border bg-white p-2" />
       )}
-      <form action={uploadLogoAction} className="flex items-center gap-2">
+      <form action={uploadLogoAction} className="flex max-w-md flex-col gap-2 sm:flex-row sm:items-center">
         <input type="file" name="file" accept="image/png,image/jpeg,image/webp" required className="text-sm" />
-        <SubmitButton variant="outline">Enviar</SubmitButton>
+        <SubmitButton variant="outline" pendingText="Enviando..." className="sm:shrink-0">Enviar</SubmitButton>
       </form>
     </section>
   );
@@ -95,8 +97,8 @@ export function LogoSection({ tenant }: { tenant: Loaded["tenant"] }) {
 
 export function DomainSection({ domain }: { domain: Awaited<ReturnType<typeof getDomain>> }) {
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-medium">Domínio da página de agendamento</h2>
+    <section className="panel flex flex-col gap-3">
+      <h2>Domínio da página de agendamento</h2>
       {domain ? (
         <>
           <p className="text-sm">

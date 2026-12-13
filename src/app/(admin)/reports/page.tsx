@@ -44,25 +44,25 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <h1 className="text-3xl font-extrabold tracking-tight">Relatórios</h1>
       <nav className="flex flex-wrap gap-2 text-sm">
         {types.map((t) => (
-          <Link key={t} href={`/reports?${new URLSearchParams({ ...query, type: t })}`} className={`rounded border px-3 py-1 ${t === type ? "bg-gray-900 text-white" : ""}`}>{TITLES[t]}</Link>
+          <Link key={t} href={`/reports?${new URLSearchParams({ ...query, type: t })}`} className="tab" aria-current={t === type ? "page" : undefined}>{TITLES[t]}</Link>
         ))}
       </nav>
       <PeriodFilter query={q} courts={courts} extra={{ type }} />
       {!report && <Toast kind="error">Período inválido. Use no máximo 366 dias.</Toast>}
       {report && (
-        <section className="flex flex-col gap-2">
+        <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-medium">{report.title}</h2>
-            <a href={csv} className="rounded border px-3 py-1 text-sm underline">Exportar CSV</a>
+            <h2>{report.title}</h2>
+            <a href={csv} className="tab">Exportar CSV</a>
           </div>
-          {report.rows.length === 0 && <p className="text-sm">Nenhum dado no período.</p>}
+          {report.rows.length === 0 && <div className="empty"><strong>Nenhum dado no período</strong><span className="text-sm">Mude o período ou a quadra no filtro.</span></div>}
           {report.rows.length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead><tr>{report.columns.map((c) => (<th key={c.key}>{c.label}</th>))}</tr></thead>
                 <tbody>
                   {report.rows.slice(0, MAX_ROWS).map((r, i) => (
-                    <tr key={i} className="border-b">{report.columns.map((c) => (<td key={c.key} className="py-1 pr-3">{r[c.key]}</td>))}</tr>
+                    <tr key={i}>{report.columns.map((c) => (<td key={c.key}>{r[c.key]}</td>))}</tr>
                   ))}
                 </tbody>
               </table>

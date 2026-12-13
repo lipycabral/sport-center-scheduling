@@ -26,7 +26,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
       <h1 className="text-3xl font-extrabold tracking-tight">Clientes</h1>
       {q.error && <Toast kind="error">{CUSTOMER_ERRORS[q.error] ?? "Não foi possível concluir."}</Toast>}
       <SearchForm q={q.q} />
-      {result && result.items.length === 0 && <p className="text-sm">Nenhum cliente encontrado.</p>}
+      {result && result.items.length === 0 && <div className="empty"><strong>Nenhum cliente encontrado.</strong><span className="text-sm">Tente outra busca ou cadastre um cliente abaixo.</span></div>}
       {result && result.items.length > 0 && <CustomersTable result={result} />}
       {result && <PageNav result={result} pages={pages} pageLink={pageLink} />}
       {auth.permissions.has("customers.create") && <NewCustomerSection />}

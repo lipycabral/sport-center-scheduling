@@ -36,7 +36,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
       </div>
       <FilterForm q={q} courts={courts} />
       {invalid && <Toast kind="error">{BOOKING_ERRORS.VALIDATION_ERROR}</Toast>}
-      {result && result.items.length === 0 && <p className="text-sm">Nenhuma reserva encontrada.</p>}
+      {result && result.items.length === 0 && <div className="empty"><strong>Nenhuma reserva encontrada</strong><span className="text-sm">Ajuste os filtros ou crie uma nova reserva.</span></div>}
       {result && result.items.length > 0 && <BookingsTable result={result} fmt={fmt} />}
       {result && <PageNav result={result} pages={pages} pageLink={pageLink} />}
     </div>

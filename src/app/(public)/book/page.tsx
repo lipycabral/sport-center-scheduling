@@ -30,7 +30,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
   const host = (await headers()).get("host");
   const q = await searchParams;
   const info = await loadInfo(host);
-  if (!info) return <main className="mx-auto max-w-xl p-6"><p className="text-center">Agendamento indisponível no momento.</p></main>;
+  if (!info) return <main className="mx-auto max-w-xl p-6"><div className="empty"><strong>Agendamento indisponível no momento</strong><span className="text-sm">Tente novamente mais tarde.</span></div></main>;
 
   const tz = info.tenant.timezone;
   const today = localDateOf(new Date(), tz);

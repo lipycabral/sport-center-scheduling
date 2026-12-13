@@ -22,12 +22,12 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
       <h1 className="text-3xl font-extrabold tracking-tight">Nova reserva</h1>
       {error && <Toast kind="error">{BOOKING_ERRORS[error] ?? "Não foi possível concluir."}</Toast>}
       {courts.length === 0 ? (
-        <p className="text-sm">Cadastre uma quadra ativa antes de reservar.</p>
+        <div className="empty"><strong>Nenhuma quadra ativa</strong><span className="text-sm">Cadastre uma quadra ativa antes de reservar.</span></div>
       ) : (
-        <form action={createBookingAction} className="flex flex-col gap-4">
+        <form action={createBookingAction} className="panel flex flex-col gap-5">
           <BookingFields courts={courts} timezone={ctx.timezone ?? "America/Sao_Paulo"} defaults={{ courtId, date, time }} />
-          <fieldset className="flex flex-col gap-2 card p-5">
-            <legend className="px-1 text-sm font-medium">Cliente</legend>
+          <fieldset className="flex flex-col gap-3 rounded-2xl border p-4">
+            <legend className="px-1 text-sm font-bold">Cliente</legend>
             <label className="flex flex-col gap-1 text-sm">Nome
               <input name="customerName" required minLength={2} className={field} />
             </label>

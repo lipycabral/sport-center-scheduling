@@ -8,10 +8,10 @@ import { SubmitButton } from "@/components/submit-button";
 export const VIEWS = { day: "Dia", week: "Semana", month: "Mês" } as const;
 const BLOCK_REASON: Record<string, string> = { MAINTENANCE: "Manutenção", PRIVATE_EVENT: "Evento particular", UNAVAILABLE: "Indisponível", INTERNAL_USE: "Uso interno" };
 const STATUS_STYLE: Record<string, string> = {
-  CONFIRMED: "bg-green-100 border-green-400",
-  COMPLETED: "bg-gray-100 border-gray-400",
-  NO_SHOW: "bg-red-100 border-red-400",
-  CANCELLED: "bg-gray-50 border-gray-300 line-through",
+  CONFIRMED: "bg-blue-50 border-l-4 border-l-blue-500 text-blue-900",
+  COMPLETED: "bg-green-50 border-l-4 border-l-green-500 text-green-900",
+  NO_SHOW: "bg-amber-50 border-l-4 border-l-amber-500 text-amber-900",
+  CANCELLED: "bg-red-50 border-l-4 border-l-red-400 text-red-900 line-through",
 };
 const field = "";
 export const brDate = (d: string) => d.split("-").reverse().join("/");
@@ -24,9 +24,9 @@ type Cell = NonNullable<Grid["cells"][number][number]>;
 
 export function ViewTabs({ cal, href }: { cal: Cal; href: Href }) {
   return (
-    <nav className="flex gap-2">
+    <nav className="flex gap-1 rounded-xl bg-secondary p-1">
       {(Object.keys(VIEWS) as (keyof typeof VIEWS)[]).map((v) => (
-        <Link key={v} href={href({ view: v })} className={`rounded border px-3 py-1 ${cal.view === v ? "bg-gray-900 text-white" : ""}`}>{VIEWS[v]}</Link>
+        <Link key={v} href={href({ view: v })} className="tab" aria-current={cal.view === v ? "page" : undefined}>{VIEWS[v]}</Link>
       ))}
     </nav>
   );
@@ -34,27 +34,27 @@ export function ViewTabs({ cal, href }: { cal: Cal; href: Href }) {
 
 export function Pager({ title, prev, next, href }: { title: string; prev: string; next: string; href: Href }) {
   return (
-    <nav className="flex flex-wrap items-center gap-3">
-      <Link href={href({ date: prev })} className="underline" aria-label="Anterior">‹ Anterior</Link>
-      <strong>{title}</strong>
-      <Link href={href({ date: next })} className="underline" aria-label="Próximo">Próximo ›</Link>
-      <Link href={href({ date: undefined })} className="underline">Hoje</Link>
+    <nav className="flex flex-wrap items-center gap-2">
+      <Link href={href({ date: prev })} className="tab" aria-label="Anterior">‹</Link>
+      <strong className="min-w-28 text-center text-base">{title}</strong>
+      <Link href={href({ date: next })} className="tab" aria-label="Próximo">›</Link>
+      <Link href={href({ date: undefined })} className="tab">Hoje</Link>
     </nav>
   );
 }
 
 export function Filters({ cal, q }: { cal: Cal; q: Query }) {
   return (
-    <form method="get" className="flex flex-wrap items-end gap-2">
+    <form method="get" className="flex flex-wrap items-end gap-3">
       <input type="hidden" name="view" value={cal.view} />
       <input type="hidden" name="date" value={cal.date} />
-      <label className="flex flex-col text-xs">Quadra
+      <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">Quadra
         <select name="courtId" defaultValue={q.courtId ?? ""} className={field}>
           {cal.view !== "week" && <option value="">Todas</option>}
           {cal.courts.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}
         </select>
       </label>
-      <label className="flex flex-col text-xs">Status
+      <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">Status
         <select name="status" defaultValue={q.status ?? ""} className={field}>
           <option value="">Ativas</option>
           {Object.entries(STATUS_LABEL).map(([v, l]) => (<option key={v} value={v}>{l}</option>))}
@@ -69,8 +69,8 @@ export function MonthGrid({ cal, href }: { cal: Cal; href: Href }) {
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
       {cal.days.map((d) => (
-        <Link key={d.date} href={href({ view: "day", date: d.date })} className="flex flex-col gap-1 rounded border p-2 text-sm">
-          <span className="font-medium">{d.date.slice(8)}/{d.date.slice(5, 7)}</span>
+        <Link key={d.date} href={href({ view: "day", date: d.date })} className="card flex flex-col gap-1 p-3 text-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+          <span className="text-base font-bold">{d.date.slice(8)}/{d.date.slice(5, 7)}</span>
           <span>{d.stats.bookings} reserva(s)</span>
           <span>Ocupação {Math.round(d.stats.occupancy * 100)}%</span>
           <span className="text-xs">{(d.stats.freeMinutes / 60).toFixed(1).replace(".", ",")} h livres</span>
@@ -84,8 +84,8 @@ function ColumnHead({ cal, column, href }: { cal: Cal; column: Cal["columns"][nu
   const target = cal.view === "week" ? href({ view: "day", date: column.date }) : `/courts/${column.courtId}`;
   const text = cal.view === "week" ? brDate(column.date).slice(0, 5) : column.label;
   return (
-    <th className="border p-1">
-      <Link href={target} className="underline">{text}</Link>
+    <th className="border bg-secondary/50 p-2 text-center">
+      <Link href={target} className="block truncate hover:text-primary" title={column.label}>{text}</Link>
     </th>
   );
 }
@@ -94,7 +94,7 @@ function FreeCell({ column, startMin, canCreate }: { column: Cal["columns"][numb
   const link = `/bookings/new?${new URLSearchParams({ courtId: column.courtId, date: column.date, time: minutesToTime(startMin) })}`;
   return (
     <td className="border p-0">
-      {canCreate ? <Link href={link} className="block h-full min-h-8 w-full hover:bg-green-50" aria-label={`Reservar ${column.label} ${minutesToTime(startMin)}`} /> : null}
+      {canCreate ? <Link href={link} className="block h-full min-h-8 w-full hover:bg-primary/10" aria-label={`Reservar ${column.label} ${minutesToTime(startMin)}`} /> : null}
     </td>
   );
 }
@@ -114,7 +114,7 @@ function ItemCell({ cell, column }: { cell: Extract<Cell, { kind: "item" }>; col
 }
 
 function GridCell({ cell, column, canCreate }: { cell: Cell; column: Cal["columns"][number]; canCreate: boolean }) {
-  if (cell.kind === "closed") return <td className="border bg-gray-100" />;
+  if (cell.kind === "closed") return <td className="border bg-muted" />;
   if (cell.kind === "free") return <FreeCell column={column} startMin={cell.startMin} canCreate={canCreate} />;
   return <ItemCell cell={cell} column={column} />;
 }
@@ -122,7 +122,7 @@ function GridCell({ cell, column, canCreate }: { cell: Cell; column: Cal["column
 export function DayTable({ cal, grid, href, canCreate }: { cal: Cal; grid: Grid; href: Href; canCreate: boolean }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full table-fixed border-collapse text-xs">
+      <table className="w-full table-fixed border-collapse text-xs" style={{ minWidth: `${56 + cal.columns.length * 130}px` }}>
         <thead>
           <tr>
             <th className="w-14 border p-1" />
@@ -132,7 +132,7 @@ export function DayTable({ cal, grid, href, canCreate }: { cal: Cal; grid: Grid;
         <tbody>
           {grid.rows.map((m, r) => (
             <tr key={m} className="h-8">
-              <th scope="row" className="border p-1 text-right font-normal">{minutesToTime(m)}</th>
+              <th scope="row" className="border p-1 text-right font-normal text-muted-foreground">{minutesToTime(m)}</th>
               {grid.cells[r].map((cell, ci) => (cell === null ? null : <GridCell key={cal.columns[ci].key} cell={cell} column={cal.columns[ci]} canCreate={canCreate} />))}
             </tr>
           ))}

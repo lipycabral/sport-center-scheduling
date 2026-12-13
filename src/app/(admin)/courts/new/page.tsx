@@ -14,7 +14,7 @@ export default async function NewCourtPage({ searchParams }: { searchParams: Pro
     <div className="flex max-w-2xl flex-col gap-4">
       <h1 className="text-3xl font-extrabold tracking-tight">Nova quadra</h1>
       {error && <Toast kind="error">{COURT_ERRORS[error] ?? "Não foi possível salvar."}</Toast>}
-      <form action={createCourtAction} className="flex flex-col gap-4">
+      <form action={createCourtAction} className="panel flex flex-col gap-5">
         <CourtFields />
         <SubmitButton className="self-start">Criar quadra</SubmitButton>
       </form>

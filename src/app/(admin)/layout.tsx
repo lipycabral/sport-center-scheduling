@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLinks } from "@/components/nav-links";
 import { pageAuth } from "@/modules/auth/server";
 import { MENU } from "@/shared/constants/menu";
 import { logoutAction } from "../(auth)/actions";
@@ -19,11 +19,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <p className="truncate text-sm font-semibold">{auth.name}</p>
         </div>
         <nav className="flex flex-1 flex-row gap-1 overflow-x-auto md:flex-col md:overflow-visible">
-          {items.map((i) => (
-            <Link key={i.href} href={i.href} className="nav-link whitespace-nowrap">
-              {i.label}
-            </Link>
-          ))}
+          <NavLinks items={items} />
         </nav>
         <form action={logoutAction}>
           <SubmitButton variant="outline" size="sm" className="w-full">Sair</SubmitButton>

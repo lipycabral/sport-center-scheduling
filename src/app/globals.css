@@ -236,6 +236,19 @@
     transition: background 0.15s, color 0.15s;
   }
   .nav-link:hover { background: var(--secondary); color: var(--secondary-foreground); }
+  .nav-link[aria-current="page"] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+  .tab { display: inline-flex; align-items: center; border: 1px solid var(--input); border-radius: 0.7rem; background: #fff; padding: 0.35rem 0.8rem; font-size: 0.88rem; font-weight: 600; transition: background 0.15s, color 0.15s; }
+  .tab:hover { border-color: var(--primary); }
+  .tab[aria-current="page"] { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+  nav.bg-secondary .tab { border-color: transparent; background: transparent; }
+  nav.bg-secondary .tab[aria-current="page"] { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgb(16 24 40 / 0.15); }
+  .panel { background: #fff; border: 1px solid var(--border); border-radius: 1.25rem; padding: 1.5rem; box-shadow: 0 1px 2px rgb(16 24 40 / 0.04); }
+  .panel > h2:first-child { margin-bottom: 0.25rem; }
+  .empty { display: grid; place-items: center; gap: 0.25rem; border: 1px dashed var(--input); border-radius: 1.25rem; background: #fff; padding: 2.5rem 1rem; text-align: center; color: var(--muted-foreground); }
+  .photo { aspect-ratio: 16 / 9; width: 100%; border-radius: 0.9rem; object-fit: cover; background: var(--secondary); }
+  .photo-empty { display: grid; place-items: center; aspect-ratio: 16 / 9; width: 100%; border-radius: 0.9rem; background: linear-gradient(135deg, var(--secondary), color-mix(in oklch, var(--primary) 14%, white)); color: var(--secondary-foreground); font-size: 2rem; font-weight: 800; }
+  input[type="file"] { padding: 0.45rem 0.6rem; font-size: 0.9rem; }
+  input[type="file"]::file-selector-button { margin-right: 0.75rem; border: 0; border-radius: 0.6rem; background: var(--secondary); color: var(--secondary-foreground); padding: 0.4rem 0.8rem; font-weight: 600; cursor: pointer; }
   .chip {
     display: inline-block;
     border: 1px solid var(--input);

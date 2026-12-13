@@ -14,7 +14,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const loaded = await getSettings(requirePermission(auth, "settings.manage"));
 
   return (
-    <div className="flex max-w-xl flex-col gap-4">
+    <div className="flex max-w-3xl flex-col gap-6">
       <h1 className="text-3xl font-extrabold tracking-tight">Configurações</h1>
       {error && <Toast kind="error">{ERRORS[error] ?? "Não foi possível concluir."}</Toast>}
       {ok && <Toast kind="success">Salvo.</Toast>}

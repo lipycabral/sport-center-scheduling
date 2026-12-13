@@ -60,7 +60,7 @@ export default async function CourtPage({
   const fmt = (d: Date) => d.toLocaleString("pt-BR", { timeZone: tz, dateStyle: "short", timeStyle: "short" });
 
   return (
-    <div className="flex max-w-3xl flex-col gap-8">
+    <div className="flex max-w-3xl flex-col gap-6">
       <Header name={court.name} q={q} />
 
       <DetailsSection court={court} can={can} />

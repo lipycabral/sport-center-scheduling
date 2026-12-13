@@ -41,14 +41,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-3xl font-extrabold tracking-tight">Calendário</h1>
-      <div className="flex flex-wrap items-center gap-3 text-sm">
+      <div className="card flex flex-wrap items-end gap-4 p-4 text-sm">
         <ViewTabs cal={cal} href={href} />
         <Pager title={titleOf(cal)} prev={prev} next={next} href={href} />
         <Filters cal={cal} q={q} />
       </div>
-      {cal.courts.length === 0 && <p className="text-sm">Cadastre uma quadra ativa para ver o calendário.</p>}
+      {cal.courts.length === 0 && <div className="empty"><strong>Nenhuma quadra ativa</strong><span className="text-sm">Cadastre uma quadra ativa para ver o calendário.</span></div>}
       {cal.view === "month" && <MonthGrid cal={cal} href={href} />}
-      {cal.view !== "month" && cal.columns.length > 0 && grid.rows.length === 0 && <p className="text-sm">Fechado neste período.</p>}
+      {cal.view !== "month" && cal.columns.length > 0 && grid.rows.length === 0 && <div className="empty"><strong>Fechado neste período</strong></div>}
       {showTable && <DayTable cal={cal} grid={grid} href={href} canCreate={auth.permissions.has("bookings.create")} />}
     </div>
   );

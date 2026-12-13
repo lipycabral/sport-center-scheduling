@@ -22,7 +22,7 @@ export function RowActions({ e, roles, can, self }: { e: Employee; roles: Roles;
     {can("users.update") && e.id !== self && (
       <form action={changeRoleAction} className="flex items-center gap-1">
         <input type="hidden" name="id" value={e.id} />
-        <select name="roleId" defaultValue={e.roleId ?? ""} className={field} aria-label={`Papel de ${e.name}`}>
+        <select name="roleId" defaultValue={e.roleId ?? ""} className="!w-40" aria-label={`Papel de ${e.name}`}>
           {roles.map((r) => (<option key={r.id} value={r.id}>{r.name}</option>))}
         </select>
         <SubmitButton variant="outline" size="sm">Alterar papel</SubmitButton>
@@ -47,9 +47,13 @@ export function RowActions({ e, roles, can, self }: { e: Employee; roles: Roles;
 
 export function EmployeeRow({ e, roles, can, self }: { e: Employee; roles: Roles; can: Can; self: string }) {
   return (
-    <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 card p-5 text-sm">
-      <span>
-        <span className="font-medium">{e.name}</span> · {e.email} · {e.role?.name ?? "Sem papel"} · {statusLabel(e)}
+    <li key={e.id} className="card flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="flex items-center gap-2">
+          <span className="font-semibold">{e.name}</span>
+          <span className={`pill ${e.status !== "ACTIVE" ? "pill-cancelled" : e.invitePending ? "pill-no_show" : "pill-completed"}`}>{statusLabel(e)}</span>
+        </span>
+        <span className="truncate text-muted-foreground">{e.email} · {e.role?.name ?? "Sem papel"}</span>
       </span>
     <RowActions e={e} roles={roles} can={can} self={self} />
     </li>
@@ -58,12 +62,12 @@ export function EmployeeRow({ e, roles, can, self }: { e: Employee; roles: Roles
 
 export function InviteSection({ roles }: { roles: Roles }) {
   return (
-      <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-medium">Convidar funcionário</h2>
-        <form action={inviteEmployeeAction} className="flex flex-wrap items-end gap-2">
-          <label className="flex flex-col text-xs">Nome<input name="name" required minLength={2} className={field} /></label>
-          <label className="flex flex-col text-xs">E-mail<input name="email" type="email" required className={field} /></label>
-          <label className="flex flex-col text-xs">Papel
+      <section className="panel flex flex-col gap-3">
+        <h2>Convidar funcionário</h2>
+        <form action={inviteEmployeeAction} className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">Nome<input name="name" required minLength={2} className={field} /></label>
+          <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">E-mail<input name="email" type="email" required className={field} /></label>
+          <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">Papel
             <select name="roleId" required className={field}>
               {roles.map((r) => (<option key={r.id} value={r.id}>{r.name}</option>))}
             </select>
