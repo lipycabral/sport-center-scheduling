@@ -14,7 +14,7 @@ export default async function CourtsPage({ searchParams }: { searchParams: Promi
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Quadras</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Quadras</h1>
         {auth.permissions.has("courts.create") && (
           <Link href="/courts/new"><Button>Nova quadra</Button></Link>
         )}
@@ -23,7 +23,7 @@ export default async function CourtsPage({ searchParams }: { searchParams: Promi
       {courts.length === 0 && <p className="text-sm">Nenhuma quadra cadastrada ainda.</p>}
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {courts.map((c) => (
-          <li key={c.id} className="flex flex-col gap-1 rounded border p-3">
+          <li key={c.id} className="flex flex-col gap-1 card p-5">
             {c.imageUrl && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={c.imageUrl} alt={c.name} className="mb-2 h-32 w-full rounded object-cover" />

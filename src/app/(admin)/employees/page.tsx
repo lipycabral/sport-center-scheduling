@@ -23,7 +23,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Funcionários</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Funcionários</h1>
       {q.ok && <p className="text-sm text-green-700">{MESSAGES[q.ok] ?? "Feito."}</p>}
       {q.error && <p role="alert" className="text-sm text-red-700">{ERRORS[q.error] ?? "Não foi possível concluir."}</p>}
       <ul className="flex flex-col gap-2">

@@ -14,7 +14,7 @@ type Fmt = (d: Date) => string;
 export function Header({ customer, q }: { customer: Customer; q: Record<string, string> }) {
   return (
     <header className="flex flex-col gap-1">
-      <h1 className="text-2xl font-semibold">{customer.name}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">{customer.name}</h1>
       {q.ok && <p className="text-sm text-green-700">{MESSAGES[q.ok] ?? "Feito."}</p>}
       {q.error && <p role="alert" className="text-sm text-red-700">{CUSTOMER_ERRORS[q.error] ?? "Não foi possível concluir."}</p>}
     </header>

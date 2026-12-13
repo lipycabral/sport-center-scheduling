@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,30 +49,30 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: oklch(0.977 0.004 95);
+  --foreground: oklch(0.2 0.01 265);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
+  --primary: oklch(0.5 0.21 264);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.955 0.012 264);
+  --secondary-foreground: oklch(0.3 0.12 264);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.5 0.015 265);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.915 0.006 265);
+  --input: oklch(0.86 0.008 265);
+  --ring: oklch(0.5 0.21 264);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.875rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -127,4 +127,128 @@
   html {
     @apply font-sans;
   }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  h1 {
+    font-size: 1.875rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="color"]),
+  select,
+  textarea {
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid var(--input);
+    border-radius: 0.75rem;
+    background: #fff;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.95rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input[type="checkbox"], input[type="radio"] {
+    accent-color: var(--primary);
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 22%, transparent);
+  }
+  label { font-weight: 500; color: var(--foreground); }
+  a { text-underline-offset: 3px; }
+  a.underline, .underline { text-decoration-thickness: 1px; }
+  a.underline:hover { color: var(--primary); }
+  table { border-collapse: separate; border-spacing: 0; }
+  thead th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  th, td { padding: 0.9rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: color-mix(in oklch, var(--primary) 4%, transparent); }
+  details > summary { cursor: pointer; font-weight: 500; }
+}
+
+@layer components {
+  .overflow-x-auto:has(> table) {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -12px rgb(16 24 40 / 0.1);
+  }
+  .pill {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 0.15rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .pill-confirmed { background: oklch(0.95 0.05 255); color: oklch(0.4 0.17 264); }
+  .pill-completed { background: oklch(0.95 0.07 155); color: oklch(0.38 0.11 155); }
+  .pill-cancelled { background: oklch(0.95 0.04 25); color: oklch(0.45 0.17 25); }
+  .pill-no_show { background: oklch(0.96 0.06 80); color: oklch(0.45 0.1 70); }
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -12px rgb(16 24 40 / 0.1);
+  }
+  .brand-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.8rem;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 800;
+  }
+  .nav-link {
+    display: block;
+    border-radius: 0.75rem;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-link:hover { background: var(--secondary); color: var(--secondary-foreground); }
+  .chip {
+    display: inline-block;
+    border: 1px solid var(--input);
+    border-radius: 999px;
+    background: #fff;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  }
+  .chip:hover { border-color: var(--primary); box-shadow: 0 4px 14px -6px var(--primary); transform: translateY(-1px); }
+  .court-card {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.75rem;
+    transition: box-shadow 0.15s, transform 0.15s;
+  }
+  .court-card:hover { transform: translateY(-2px); box-shadow: 0 14px 32px -16px rgb(16 24 40 / 0.35); }
 }

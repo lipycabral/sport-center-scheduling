@@ -14,7 +14,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="flex max-w-xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Configurações</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Configurações</h1>
       {error && <p role="alert" className="text-sm text-red-700">{ERRORS[error] ?? "Não foi possível concluir."}</p>}
       {ok && <p className="text-sm text-green-700">Salvo.</p>}
       <SettingsForm loaded={loaded} />

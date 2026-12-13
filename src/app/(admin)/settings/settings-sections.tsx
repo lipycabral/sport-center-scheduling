@@ -116,7 +116,7 @@ export function DomainSection({ domain }: { domain: Awaited<ReturnType<typeof ge
         </>
       ) : (
         <form action={addDomainAction} className="flex gap-2">
-          <input name="domain" required placeholder="agenda.suaarena.com.br" className="flex-1 rounded border px-3 py-2" />
+          <input name="domain" required placeholder="agenda.suaarena.com.br" className="flex-1" />
           <Button type="submit">Adicionar</Button>
         </form>
       )}

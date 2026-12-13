@@ -19,7 +19,7 @@ export default async function BookingStatusPage({ params, searchParams }: { para
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-6">
-      <h1 className="text-2xl font-semibold">{booking.tenant.name}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">{booking.tenant.name}</h1>
       {q.ok === "created" && <p className="text-sm text-green-700">Reserva confirmada! Guarde este link para consultar ou cancelar.</p>}
       {q.ok === "cancelled" && <p className="text-sm text-green-700">Reserva cancelada.</p>}
       {q.error && <p role="alert" className="text-sm text-red-700">Não foi possível cancelar. O prazo pode ter passado.</p>}
@@ -35,7 +35,7 @@ export default async function BookingStatusPage({ params, searchParams }: { para
         <form action={cancelPublicBookingAction} className="flex flex-col gap-2">
           <input type="hidden" name="token" value={booking.token} />
           <p className="text-xs">Cancelamento gratuito até {fmt(booking.cancellationDeadline)}.</p>
-          <button type="submit" className="self-start rounded border px-4 py-2 text-sm">Cancelar reserva</button>
+          <button type="submit" className="h-11 self-start rounded-xl border border-red-300 bg-white px-5 text-sm font-semibold text-red-700 hover:bg-red-50">Cancelar reserva</button>
         </form>
       ) : (
         booking.status === "CONFIRMED" && (

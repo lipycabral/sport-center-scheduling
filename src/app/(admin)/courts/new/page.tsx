@@ -11,7 +11,7 @@ export default async function NewCourtPage({ searchParams }: { searchParams: Pro
   const { error } = await searchParams;
   return (
     <div className="flex max-w-2xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Nova quadra</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Nova quadra</h1>
       {error && <p role="alert" className="text-sm text-red-700">{COURT_ERRORS[error] ?? "Não foi possível salvar."}</p>}
       <form action={createCourtAction} className="flex flex-col gap-4">
         <CourtFields />

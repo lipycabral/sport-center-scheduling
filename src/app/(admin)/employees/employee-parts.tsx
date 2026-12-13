@@ -44,7 +44,7 @@ export function RowActions({ e, roles, can, self }: { e: Employee; roles: Roles;
 
 export function EmployeeRow({ e, roles, can, self }: { e: Employee; roles: Roles; can: Can; self: string }) {
   return (
-    <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 rounded border p-3 text-sm">
+    <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 card p-5 text-sm">
       <span>
         <span className="font-medium">{e.name}</span> · {e.email} · {e.role?.name ?? "Sem papel"} · {statusLabel(e)}
       </span>

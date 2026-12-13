@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { error, next = "/", reset, verified } = await searchParams;
   return (
     <>
-      <h1 className="text-2xl font-semibold">Entrar</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Entrar</h1>
       {reset && <p className="text-sm text-green-700">Senha atualizada. Entre com a nova senha.</p>}
       {verified && <p className="text-sm text-green-700">E-mail confirmado. Você já pode entrar.</p>}
       {error && <p role="alert" className="text-sm text-red-700">{MESSAGES[error] ?? "Não foi possível entrar."}</p>}
@@ -21,11 +21,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <input type="hidden" name="next" value={next} />
         <label className="flex flex-col gap-1 text-sm">
           E-mail
-          <input name="email" type="email" required autoComplete="username" className="rounded border px-3 py-2" />
+          <input name="email" type="email" required autoComplete="username"  />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           Senha
-          <input name="password" type="password" required autoComplete="current-password" className="rounded border px-3 py-2" />
+          <input name="password" type="password" required autoComplete="current-password"  />
         </label>
         <Button type="submit">Entrar</Button>
       </form>

@@ -14,10 +14,10 @@ const brDate = (d: string) => d.split("-").reverse().join("/");
 
 function Card({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded border p-3">
-      <span className="text-xs">{label}</span>
-      <strong className="text-xl">{value}</strong>
-      {hint && <span className="text-xs">{hint}</span>}
+    <div className="flex flex-col gap-1 card p-5">
+      <span className="text-sm font-medium text-muted-foreground">{label}</span>
+      <strong className="text-3xl font-extrabold tracking-tight">{value}</strong>
+      {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
     </div>
   );
 }
@@ -40,7 +40,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Dashboard</h1>
       <PeriodFilter query={q} courts={courts} />
       {!data && <p role="alert" className="text-sm text-red-700">Período inválido. Use no máximo 366 dias.</p>}
       {data && (

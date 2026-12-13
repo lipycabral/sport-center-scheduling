@@ -22,13 +22,13 @@ export function CustomersTable({ result }: { result: Result }) {
   return (
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead><tr className="border-b"><th className="py-2 pr-3">Nome</th><th className="pr-3">Celular</th><th className="pr-3">E-mail</th><th>Reservas</th></tr></thead>
+          <thead><tr><th>Nome</th><th>Celular</th><th>E-mail</th><th>Reservas</th></tr></thead>
           <tbody>
             {result.items.map((c) => (
               <tr key={c.id} className="border-b">
-                <td className="py-2 pr-3"><Link href={`/customers/${c.id}`} className="underline">{c.name}</Link></td>
-                <td className="pr-3">{c.phone}</td>
-                <td className="pr-3">{c.email ?? ""}</td>
+                <td><Link href={`/customers/${c.id}`} className="underline">{c.name}</Link></td>
+                <td>{c.phone}</td>
+                <td>{c.email ?? ""}</td>
                 <td>{c._count.bookings}</td>
               </tr>
             ))}

@@ -17,7 +17,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   if (done) {
     return (
       <>
-        <h1 className="text-2xl font-semibold">Quase lá</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Quase lá</h1>
         <p className="text-sm">Enviamos um e-mail para confirmar seu cadastro. Abra o link para ativar sua conta.</p>
         <Link href="/login" className="text-sm underline">Ir para o login</Link>
       </>
@@ -25,7 +25,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   }
   return (
     <>
-      <h1 className="text-2xl font-semibold">Criar conta</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Criar conta</h1>
       <p className="text-sm">Teste grátis por 14 dias, sem cartão.</p>
       {error && (
         <p role="alert" className="text-sm text-red-700">

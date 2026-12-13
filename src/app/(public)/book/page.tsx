@@ -29,7 +29,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
   const host = (await headers()).get("host");
   const q = await searchParams;
   const info = await loadInfo(host);
-  if (!info) return <main className="mx-auto max-w-xl p-6"><p>Agendamento indisponível no momento.</p></main>;
+  if (!info) return <main className="mx-auto max-w-xl p-6"><p className="text-center">Agendamento indisponível no momento.</p></main>;
 
   const tz = info.tenant.timezone;
   const today = localDateOf(new Date(), tz);
@@ -40,11 +40,12 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
   const view = { info, court, slots, date, today, color, time: timeFormatter(tz), chosen: chosenSlot(court, slots, q.startAt) };
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-5 p-6">
+    <main className="min-h-screen bg-white">
       <Header info={info} color={color} />
-      {info.settings.description && <p className="text-sm">{info.settings.description}</p>}
-      {q.error && <p role="alert" className="text-sm text-red-700">{ERRORS[q.error] ?? "Não foi possível concluir."}</p>}
-      <Step {...view} />
+      <div className="mx-auto flex max-w-2xl flex-col gap-5 px-4 pb-16 sm:px-6">
+        {q.error && <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{ERRORS[q.error] ?? "Não foi possível concluir."}</p>}
+        <Step {...view} />
+      </div>
     </main>
   );
 }

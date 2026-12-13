@@ -40,7 +40,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Calendário</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Calendário</h1>
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <ViewTabs cal={cal} href={href} />
         <Pager title={titleOf(cal)} prev={prev} next={next} href={href} />

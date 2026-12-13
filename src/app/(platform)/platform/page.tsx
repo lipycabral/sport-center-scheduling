@@ -14,7 +14,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Estabelecimentos ({tenants.length})</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Estabelecimentos ({tenants.length})</h1>
       {ok && <p className="text-sm text-green-700">Salvo.</p>}
       {error && <p role="alert" className="text-sm text-red-700">Não foi possível salvar.</p>}
       {tenants.map((t) => (<TenantForm key={t.id} t={t} plans={plans} />))}

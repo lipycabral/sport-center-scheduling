@@ -43,16 +43,16 @@ export function BookingsTable({ result, fmt }: { result: Result; fmt: (d: Date) 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b"><th className="py-2 pr-3">Início</th><th className="pr-3">Quadra</th><th className="pr-3">Cliente</th><th className="pr-3">Valor</th><th>Status</th></tr>
+            <tr><th>Início</th><th>Quadra</th><th>Cliente</th><th>Valor</th><th>Status</th></tr>
           </thead>
           <tbody>
             {result.items.map((b) => (
-              <tr key={b.id} className="border-b">
-                <td className="py-2 pr-3"><Link href={`/bookings/${b.id}`} className="underline">{fmt(b.startAt)}</Link></td>
-                <td className="pr-3">{b.court.name}</td>
-                <td className="pr-3">{b.customer.name} · {b.customer.phone}</td>
-                <td className="pr-3">R$ {b.totalAmount.toString()}</td>
-                <td>{STATUS_LABEL[b.status]}{b.cancelledLate ? " (tardia)" : ""}</td>
+              <tr key={b.id}>
+                <td><Link href={`/bookings/${b.id}`} className="underline">{fmt(b.startAt)}</Link></td>
+                <td>{b.court.name}</td>
+                <td>{b.customer.name} · {b.customer.phone}</td>
+                <td>R$ {b.totalAmount.toString()}</td>
+                <td><span className={`pill pill-${b.status.toLowerCase()}`}>{STATUS_LABEL[b.status]}{b.cancelledLate ? " (tardia)" : ""}</span></td>
               </tr>
             ))}
           </tbody>

@@ -40,7 +40,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Relatórios</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Relatórios</h1>
       <nav className="flex flex-wrap gap-2 text-sm">
         {types.map((t) => (
           <Link key={t} href={`/reports?${new URLSearchParams({ ...query, type: t })}`} className={`rounded border px-3 py-1 ${t === type ? "bg-gray-900 text-white" : ""}`}>{TITLES[t]}</Link>
@@ -58,7 +58,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           {report.rows.length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead><tr className="border-b">{report.columns.map((c) => (<th key={c.key} className="py-2 pr-3">{c.label}</th>))}</tr></thead>
+                <thead><tr>{report.columns.map((c) => (<th key={c.key}>{c.label}</th>))}</tr></thead>
                 <tbody>
                   {report.rows.slice(0, MAX_ROWS).map((r, i) => (
                     <tr key={i} className="border-b">{report.columns.map((c) => (<td key={c.key} className="py-1 pr-3">{r[c.key]}</td>))}</tr>

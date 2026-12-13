@@ -22,7 +22,7 @@ function Summary({ t }: { t: Tenant }) {
 export function TenantForm({ t, plans }: { t: Tenant; plans: Plan[] }) {
   const sub = t.subscription;
   return (
-  <form action={updateAccountAction} className="flex flex-col gap-2 rounded border p-3">
+  <form action={updateAccountAction} className="flex flex-col gap-2 card p-5">
     <input type="hidden" name="tenantId" value={t.id} />
     <Summary t={t} />
     <div className="flex flex-wrap items-end gap-2">

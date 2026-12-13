@@ -30,7 +30,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Reservas</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Reservas</h1>
         {auth.permissions.has("bookings.create") && <Link href="/bookings/new"><Button>Nova reserva</Button></Link>}
       </div>
       <FilterForm q={q} courts={courts} />

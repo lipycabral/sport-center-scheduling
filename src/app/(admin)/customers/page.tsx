@@ -22,7 +22,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Clientes</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Clientes</h1>
       {q.error && <p role="alert" className="text-sm text-red-700">{CUSTOMER_ERRORS[q.error] ?? "Não foi possível concluir."}</p>}
       <SearchForm q={q.q} />
       {result && result.items.length === 0 && <p className="text-sm">Nenhum cliente encontrado.</p>}
