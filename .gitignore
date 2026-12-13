@@ -44,3 +44,6 @@ next-env.d.ts
 /playwright-report
 !.env.example
 /.uploads
+
+/reports
+/.stryker-tmp

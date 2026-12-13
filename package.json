@@ -14,7 +14,10 @@
     "db:migrate": "prisma migrate dev",
     "postinstall": "prisma generate",
     "db:seed": "prisma db seed",
-    "keys:generate": "tsx scripts/generate-keys.ts"
+    "keys:generate": "tsx scripts/generate-keys.ts",
+    "test:coverage": "vitest run --coverage",
+    "deps:cycles": "madge --circular --extensions ts,tsx --ts-config tsconfig.json --exclude generated src",
+    "test:mutation": "STRYKER_ACTIVE=1 stryker run"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -37,15 +40,20 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/typescript-checker": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitest/coverage-v8": "^5.1.2",
+    "dependency-cruiser": "^18.9.1",
     "dotenv": "^18.0.10",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "madge": "^8.0.0",
     "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",

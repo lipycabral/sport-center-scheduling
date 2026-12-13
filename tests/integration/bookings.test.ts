@@ -205,6 +205,15 @@ describe("status and updates", () => {
     await expect(getBooking(other.w("bookings.view"), b.id)).rejects.toMatchObject({ status: 404 });
   });
 
+  it("records exactly one status change when many requests race for the same booking", async () => {
+    const { w, court, tenantId } = await setup();
+    const old = await past(tenantId, court.id);
+    const results = await Promise.allSettled(Array.from({ length: 10 }, () => setBookingStatus(w("bookings.update"), old.id, { status: "NO_SHOW" })));
+    expect(results.filter((r) => r.status === "rejected")).toSatisfy((rejected: PromiseRejectedResult[]) => rejected.every((r) => r.reason.status === 409));
+    expect(await prisma.bookingEvent.count({ where: { bookingId: old.id, type: "STATUS_CHANGED" } })).toBe(1);
+    expect((await prisma.booking.findUniqueOrThrow({ where: { id: old.id } })).status).toBe("NO_SHOW");
+  });
+
   it("job completes only finished confirmed bookings", async () => {
     const { w, court, tenantId } = await setup();
     const old = await past(tenantId, court.id, 5);

@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { generateKeyPairSync } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 const base = process.env.DATABASE_URL ?? "postgresql://app:app@localhost:54339/sport_center";
@@ -7,7 +8,10 @@ const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256
 const testUrl = base.replace(/\/([^/?]+)(\?|$)/, "/$1_test$2");
 
 export default defineConfig({
-  resolve: { tsconfigPaths: true },
+  resolve: {
+    tsconfigPaths: true,
+    alias: process.env.STRYKER_ACTIVE ? { argon2: fileURLToPath(new URL("./tests/support/argon2-stub.ts", import.meta.url)) } : {},
+  },
   test: {
     include: ["tests/unit/**/*.test.ts", "tests/integration/**/*.test.ts"],
     globalSetup: ["tests/support/global-setup.ts"],
@@ -18,5 +22,11 @@ export default defineConfig({
       CRON_SECRET: "test-cron-secret-123456",
     },
     testTimeout: 20_000,
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/generated/**"],
+      reporter: ["text-summary", "json-summary", "html"],
+    },
   },
 });

@@ -180,7 +180,8 @@ export async function setBookingStatus(ctx: TenantContext, id: string, input: un
   if (booking.status === status) return booking;
   if (booking.startAt > now) throw conflict("Booking has not started yet");
 
-  await ctx.db.booking.update({ where: { id }, data: { status } });
+  const claimed = await ctx.db.booking.updateMany({ where: { id, status: booking.status }, data: { status } });
+  if (claimed.count !== 1) throw conflict("Booking was already changed");
   await ctx.db.bookingEvent.create({
     data: { tenantId: ctx.tenantId, bookingId: id, userId: ctx.userId, type: "STATUS_CHANGED", data: { from: booking.status, to: status } } as never,
   });
@@ -245,12 +246,13 @@ export async function completeFinishedBookings(now = new Date()) {
     take: 1000,
   });
   if (finished.length === 0) return { completed: 0 };
-  const claimed = await prisma.booking.updateMany({
+  const claimed = await prisma.booking.updateManyAndReturn({
     where: { id: { in: finished.map((b) => b.id) }, status: "CONFIRMED" },
     data: { status: "COMPLETED" },
+    select: { id: true, tenantId: true },
   });
   await prisma.bookingEvent.createMany({
-    data: finished.map((b) => ({ tenantId: b.tenantId, bookingId: b.id, type: "STATUS_CHANGED" as const, data: { from: "CONFIRMED", to: "COMPLETED", system: true } })),
+    data: claimed.map((b) => ({ tenantId: b.tenantId, bookingId: b.id, type: "STATUS_CHANGED" as const, data: { from: "CONFIRMED", to: "COMPLETED", system: true } })),
   });
-  return { completed: claimed.count };
+  return { completed: claimed.length };
 }
