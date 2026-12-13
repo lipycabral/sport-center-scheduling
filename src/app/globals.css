@@ -169,6 +169,10 @@
     box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 22%, transparent);
   }
   label { font-weight: 500; color: var(--foreground); }
+  button, [role="button"], summary, select, a[href], input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="color"], input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+  button:disabled, [aria-disabled="true"], input:disabled, select:disabled, textarea:disabled { cursor: not-allowed; }
   a { text-underline-offset: 3px; }
   a.underline, .underline { text-decoration-thickness: 1px; }
   a.underline:hover { color: var(--primary); }
