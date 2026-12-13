@@ -3,6 +3,7 @@ import { AppError } from "@/shared/errors/app-error";
 import { getPublicBookingByToken } from "@/modules/public-booking/service";
 import { cancelPublicBookingAction } from "../actions";
 import { Toast } from "@/components/toast";
+import { WhatsappShare, shareLink } from "./share";
 import { SubmitButton } from "@/components/submit-button";
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -19,6 +20,8 @@ export default async function BookingStatusPage({ params, searchParams }: { para
   const tz = booking.tenant.timezone;
   const fmt = (d: Date) => d.toLocaleString("pt-BR", { timeZone: tz, dateStyle: "short", timeStyle: "short" });
 
+  const share = await shareLink(booking, fmt);
+
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-6">
       <h1 className="text-3xl font-extrabold tracking-tight">{booking.tenant.name}</h1>
@@ -33,6 +36,7 @@ export default async function BookingStatusPage({ params, searchParams }: { para
         <dt>Valor</dt><dd>R$ {booking.totalAmount}</dd>
         <dt>Status</dt><dd>{STATUS[booking.status]}</dd>
       </dl>
+      {booking.status === "CONFIRMED" && <WhatsappShare href={share} />}
       {booking.canCancel ? (
         <form action={cancelPublicBookingAction} className="flex flex-col gap-2">
           <input type="hidden" name="token" value={booking.token} />

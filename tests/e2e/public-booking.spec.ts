@@ -25,6 +25,12 @@ test("a visitor books a slot on the tenant domain, sees the status link and canc
   await expect(page.getByText("Visitante Teste")).toBeVisible();
   await expect(page.getByText("Confirmada", { exact: true })).toBeVisible();
 
+  const share = new URL((await page.getByRole("link", { name: "Compartilhar no WhatsApp" }).getAttribute("href"))!);
+  expect(share.origin + share.pathname).toBe("https://wa.me/");
+  const text = share.searchParams.get("text")!;
+  expect(text).toContain("Visitante Teste".length ? "Quadra Pública" : "");
+  expect(text).toMatch(/Consulte ou cancele: http:\/\/e2e\.localhost:3000\/book\/[0-9a-f]{32}/);
+
   await page.getByRole("button", { name: "Cancelar reserva" }).click();
   await page.locator("dialog.confirm").getByRole("button", { name: "Cancelar reserva" }).click();
   await expect(page.getByText("Reserva cancelada.")).toBeVisible();
