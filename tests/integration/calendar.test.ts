@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { createBooking, cancelBooking } from "@/modules/bookings/service";
 import { buildGrid } from "@/modules/calendar/grid";
 import { getCalendar } from "@/modules/calendar/service";
-import { createBlock, createCourt } from "@/modules/courts/service";
-import { localToUtc } from "@/shared/utils/time";
+import { prisma } from "@/lib/prisma";
+import { createBlock, createCourt, setCourtSchedule } from "@/modules/courts/service";
+import { localToUtc, weekdayOf } from "@/shared/utils/time";
+import { bookingData, createCustomer } from "../support/factories";
 import { staffSession } from "../support/session";
 
 const TZ = "America/Manaus";
@@ -26,6 +28,7 @@ describe("getCalendar", () => {
     await book(a.id, "2031-06-10T09:00", "Ana Souza");
     await createBlock(s.write("blocks.manage"), b.id, { startAt: at("2031-06-10T10:00"), endAt: at("2031-06-10T12:00"), reason: "MAINTENANCE" });
     const cal = await getCalendar(view, { view: "day", date: "2031-06-10" });
+    expect([cal.first, cal.last]).toEqual(["2031-06-10", "2031-06-10"]);
     expect(cal.columns.map((c) => c.label)).toEqual(["Alfa", "Beta"]);
     expect(cal.columns[0].items).toMatchObject([{ kind: "booking", startMin: 540, endMin: 600, label: "Ana Souza", status: "CONFIRMED" }]);
     expect(cal.columns[1].items).toMatchObject([{ kind: "block", startMin: 600, endMin: 720 }]);
@@ -73,5 +76,31 @@ describe("getCalendar", () => {
     await expect(getCalendar(mine.view, { courtId: other.a.id })).rejects.toMatchObject({ status: 404 });
     await expect(getCalendar(mine.view, { date: "nope" })).rejects.toMatchObject({ status: 422 });
     await expect(getCalendar(mine.view, { view: "year" })).rejects.toMatchObject({ status: 422 });
+  });
+});
+
+describe("getCalendar boundaries", () => {
+  it("takes opening hours from the weekday of each column and keeps the court in month view", async () => {
+    const { s, a, view } = await setup();
+    const monday = "2031-06-09";
+    const week = Array.from({ length: 7 }, (_, dayOfWeek) => ({ dayOfWeek, isAvailable: true, openingMinute: 600, closingMinute: 1200, ...(dayOfWeek === weekdayOf(monday) ? { openingMinute: 480, closingMinute: 720 } : {}) }));
+    await setCourtSchedule(s.write("courts.update"), a.id, week);
+    const cal = await getCalendar(view, { view: "week", date: monday, courtId: a.id });
+    const byDate = Object.fromEntries(cal.columns.map((c) => [c.date, [c.openingMinute, c.closingMinute]]));
+    expect(byDate[monday]).toEqual([480, 720]);
+    expect(byDate["2031-06-10"]).toEqual([600, 1200]);
+    expect((await getCalendar(view, { view: "month", date: monday, courtId: a.id })).court?.id).toBe(a.id);
+    expect((await getCalendar(view, { view: "month", date: monday })).court).toBeNull();
+  });
+
+  it("places a booking only on the days it overlaps, never on the day it starts or ends at midnight", async () => {
+    const { s, a, view } = await setup();
+    const customer = await createCustomer(s.tenant.id);
+    await prisma.booking.create({ data: bookingData({ tenantId: s.tenant.id, courtId: a.id, customerId: customer.id }, at("2031-06-10T23:00"), at("2031-06-11T00:00")) });
+    await prisma.booking.create({ data: bookingData({ tenantId: s.tenant.id, courtId: a.id, customerId: customer.id }, at("2031-06-11T00:00"), at("2031-06-11T01:00")) });
+    const cal = await getCalendar(view, { view: "week", date: "2031-06-09", courtId: a.id });
+    const counts = Object.fromEntries(cal.columns.map((c) => [c.date, c.items.map((i) => [i.startMin, i.endMin])]));
+    expect(counts["2031-06-10"]).toEqual([[1380, 1440]]);
+    expect(counts["2031-06-11"]).toEqual([[0, 60]]);
   });
 });

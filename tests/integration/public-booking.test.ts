@@ -126,7 +126,7 @@ describe("public booking", () => {
     expect((await getPublicBooking(host, token, early)).canCancel).toBe(true);
     const cancelled = await cancelPublicBooking(host, freshIp(), token, early);
     expect(cancelled).toMatchObject({ status: "CANCELLED", canCancel: false });
-    const row = await prisma.booking.findUniqueOrThrow({ where: { publicToken: token }, include: { events: true } });
+    const row = await prisma.booking.findUniqueOrThrow({ where: { publicToken: token }, include: { events: { orderBy: { createdAt: "asc" } } } });
     expect(row).toMatchObject({ cancelledLate: false, cancellationReason: "Cancelled by customer" });
     expect(row.events.map((e) => e.type)).toEqual(["CREATED", "CANCELLED"]);
     await expect(cancelPublicBooking(host, freshIp(), token, early)).rejects.toMatchObject({ status: 409 });

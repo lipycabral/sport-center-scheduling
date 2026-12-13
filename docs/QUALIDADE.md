@@ -37,13 +37,13 @@ Maior arquivo: `bookings/service.ts` com 256 linhas. Nenhum módulo de domínio 
 
 | Complexidade | Função |
 |---|---|
-| 25 | `CourtPage` (JSX com muitos condicionais) |
+| 25 → 14 | `CourtPage`, seções movidas para `courts/court-sections.tsx` |
 | 24 | `BookPage` |
-| 21 | `getCalendar` (única lógica de módulo acima de 15) |
+| 21 → 15 | `getCalendar`, dividida em `rangeOf`, `clipTo` e `buildColumn` (13); o ESLint conta cada `?.` e `??` |
 | 20 | `CalendarPage` |
 | 14 | `authenticate` |
 
-Quase tudo acima de 10 é página, onde o JSX condicional soma ramos. Candidatos a quebrar quando mexer neles: `getCalendar` (separar a montagem de colunas por visão) e `CourtPage` (151 linhas).
+Quase tudo acima de 10 é página, onde o JSX condicional soma ramos. `getCalendar` e `CourtPage` foram refatoradas em 2026-12-12; os números novos estão na tabela. A próxima é `BookPage` (24).
 
 ## Teste de mutação (Stryker)
 Primeira rodada, lógica pura:
@@ -58,7 +58,15 @@ Primeira rodada, lógica pura:
 | analytics/period | 76%, depois 91% com testes novos |
 | shared/utils/phone | 67%, depois 75% |
 
-Segunda rodada, serviços com banco: `bookings/service` 65% e `public-booking/service` 53%. Os mutantes que sobreviveram são em sua maioria texto de mensagem de erro e formato de payload de auditoria e eventos. Sobram ainda cerca de 25 mutantes de condição e comparação nesses dois serviços, a revisar na próxima passada.
+Rodada final, serviços com banco, depois de testes de fronteira (`booking-boundaries.test.ts`, `calendar.test.ts`):
+
+| Arquivo | Pontuação |
+|---|---|
+| calendar/service | 81% |
+| bookings/service | 71% |
+| public-booking/service | 73% |
+
+Sobram 7 mutantes de condição em `bookings/service` e `calendar/service`, todos equivalentes (guardas redundantes cobertas por outra verificação, como o `count !== 1` depois do `updateMany` atômico) ou sem efeito observável. O restante são textos de mensagem e formato de payload, que não valem teste.
 
 ## Achados da revisão e destino
 Corrigidos:
