@@ -4,7 +4,7 @@ import type { listBookings } from "@/modules/bookings/service";
 import type { listCourts } from "@/modules/courts/service";
 import { STATUS_LABEL } from "./error-messages";
 
-const field = "rounded border px-2 py-1 text-sm";
+const field = "";
 
 type Result = Awaited<ReturnType<typeof listBookings>>;
 type Query = Record<string, string>;

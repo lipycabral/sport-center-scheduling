@@ -1,6 +1,6 @@
 import type { Court } from "@/generated/prisma/client";
 
-const input = "rounded border px-3 py-2";
+const input = "";
 
 const blank = { name: "", sportType: "", hourlyPrice: "", capacity: "", status: "ACTIVE", defaultDurationMinutes: 60, bufferMinutes: 0, minDurationMinutes: 60, maxDurationMinutes: 120, minAdvanceMinutes: "", maxAdvanceDays: "", description: "" };
 
@@ -34,7 +34,7 @@ export function CourtFields({ court }: { court?: Court }) {
         <input name="sportType" required defaultValue={v.sportType} placeholder="futsal, beach tennis..." className={input} />
       </label>
       <label className="flex flex-col gap-1 text-sm">Preço por hora (R$)
-        <input name="hourlyPrice" required inputMode="decimal" defaultValue={v.hourlyPrice} className={input} />
+        <input name="hourlyPrice" data-mask="money" placeholder="0,00" required inputMode="decimal" defaultValue={v.hourlyPrice} className={input} />
       </label>
       <label className="flex flex-col gap-1 text-sm">Capacidade (pessoas)
         <input name="capacity" type="number" min={1} defaultValue={v.capacity} className={input} />

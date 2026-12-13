@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 
 const RANGES: Record<string, string> = { today: "Hoje", "7d": "Últimos 7 dias", "30d": "Últimos 30 dias", month: "Este mês", last_month: "Mês anterior", custom: "Período personalizado" };
-const field = "rounded border px-2 py-1 text-sm";
+const field = "";
 
 export function PeriodFilter({ query, courts, extra }: { query: Record<string, string>; courts: { id: string; name: string }[]; extra?: Record<string, string> }) {
   return (

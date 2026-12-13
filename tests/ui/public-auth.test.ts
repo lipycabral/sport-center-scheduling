@@ -138,6 +138,7 @@ describe("platform and proxy", () => {
     const platform = "localhost:3000";
     expect((await proxy(req("/", "arena.example.com"))).headers.get("x-middleware-rewrite")).toContain("/book");
     expect((await proxy(req("/book/abc", "arena.example.com"))).headers.get("x-middleware-next")).toBe("1");
+    expect((await proxy(req("/masks.js", "arena.example.com"))).headers.get("x-middleware-next")).toBe("1");
     expect((await proxy(req("/dashboard", "arena.example.com"))).status).toBe(404);
     expect((await proxy(req("/login", platform))).headers.get("x-middleware-next")).toBe("1");
     expect((await proxy(req("/dashboard", platform))).headers.get("location")).toContain("/login?next=%2Fdashboard");

@@ -10,7 +10,7 @@ const TIMEZONES = [
   ["America/Noronha", "Fernando de Noronha (UTC-2)"],
 ];
 
-const input = "rounded border px-3 py-2";
+const input = "";
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const { done, error } = await searchParams;

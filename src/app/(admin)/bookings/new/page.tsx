@@ -7,7 +7,7 @@ import { createBookingAction } from "../actions";
 import { BookingFields } from "../booking-fields";
 import { BOOKING_ERRORS } from "../error-messages";
 
-const field = "rounded border px-2 py-1 text-sm";
+const field = "";
 
 export default async function NewBookingPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const auth = await pageAuth();
@@ -31,7 +31,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
               <input name="customerName" required minLength={2} className={field} />
             </label>
             <label className="flex flex-col gap-1 text-sm">Celular com DDD
-              <input name="customerPhone" required inputMode="tel" placeholder="(68) 99999-9999" className={field} />
+              <input name="customerPhone" data-mask="phone" maxLength={15} required inputMode="tel" placeholder="(68) 99999-9999" className={field} />
             </label>
             <label className="flex flex-col gap-1 text-sm">E-mail (opcional)
               <input name="customerEmail" type="email" className={field} />

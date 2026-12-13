@@ -1,6 +1,6 @@
 import { utcToLocalInput } from "@/shared/utils/time";
 
-const field = "rounded border px-2 py-1 text-sm";
+const field = "";
 
 type Booking = { courtId: string; startAt: Date; endAt: Date; totalAmount: { toString(): string }; notes: string | null };
 

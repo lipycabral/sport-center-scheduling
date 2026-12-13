@@ -18,7 +18,7 @@ export const REASONS: Record<string, string> = {
   UNAVAILABLE: "Indisponibilidade",
   INTERNAL_USE: "Uso interno",
 };
-const field = "rounded border px-2 py-1 text-sm";
+const field = "";
 
 type Court = Awaited<ReturnType<typeof getCourt>>;
 type Can = (code: Parameters<ReadonlySet<string>["has"]>[0]) => boolean;

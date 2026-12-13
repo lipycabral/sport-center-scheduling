@@ -20,7 +20,7 @@ const STATUS: Record<string, string> = {
   ERROR: "Com problema no DNS",
 };
 
-const box = "rounded border px-3 py-2";
+const box = "";
 
 type Loaded = Awaited<ReturnType<typeof getSettings>>;
 
@@ -34,7 +34,7 @@ export function SettingsForm({ loaded }: { loaded: Loaded }) {
           <input name="name" required minLength={2} defaultValue={tenant.name} className={box} />
         </label>
         <label className="flex flex-col gap-1 text-sm">Telefone
-          <input name="phone" defaultValue={tenant.phone ?? ""} className={box} />
+          <input name="phone" data-mask="phone" maxLength={15} inputMode="tel" defaultValue={tenant.phone ?? ""} className={box} />
         </label>
         <label className="flex flex-col gap-1 text-sm">E-mail
           <input name="email" type="email" defaultValue={tenant.email ?? ""} className={box} />

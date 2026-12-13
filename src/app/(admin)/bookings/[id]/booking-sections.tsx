@@ -7,7 +7,7 @@ import { BOOKING_ERRORS, STATUS_LABEL } from "../error-messages";
 
 const MESSAGES: Record<string, string> = { created: "Reserva criada.", updated: "Reserva atualizada.", cancelled: "Reserva cancelada.", status: "Status atualizado." };
 const EVENTS: Record<string, string> = { CREATED: "Criada", UPDATED: "Alterada", CANCELLED: "Cancelada", STATUS_CHANGED: "Status alterado" };
-const field = "rounded border px-2 py-1 text-sm";
+const field = "";
 
 type Booking = Awaited<ReturnType<typeof getBooking>>;
 type Fmt = (d: Date) => string;

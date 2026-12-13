@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import type { listCustomers } from "@/modules/customers/service";
 import { createCustomerAction } from "./actions";
 
-const field = "rounded border px-2 py-1 text-sm";
+const field = "";
 
 type Result = Awaited<ReturnType<typeof listCustomers>>;
 
@@ -54,7 +54,7 @@ export function NewCustomerSection() {
         <h2 className="text-lg font-medium">Novo cliente</h2>
         <form action={createCustomerAction} className="flex flex-wrap items-end gap-2">
           <label className="flex flex-col text-xs">Nome<input name="name" required minLength={2} className={field} /></label>
-          <label className="flex flex-col text-xs">Celular com DDD<input name="phone" required inputMode="tel" className={field} /></label>
+          <label className="flex flex-col text-xs">Celular com DDD<input name="phone" data-mask="phone" maxLength={15} required inputMode="tel" className={field} /></label>
           <label className="flex flex-col text-xs">E-mail<input name="email" type="email" className={field} /></label>
           <Button type="submit" size="sm">Cadastrar</Button>
         </form>

@@ -12,7 +12,7 @@ const STATUS_STYLE: Record<string, string> = {
   NO_SHOW: "bg-red-100 border-red-400",
   CANCELLED: "bg-gray-50 border-gray-300 line-through",
 };
-const field = "rounded border px-2 py-1 text-sm";
+const field = "";
 export const brDate = (d: string) => d.split("-").reverse().join("/");
 
 export type Cal = Awaited<ReturnType<typeof getCalendar>>;

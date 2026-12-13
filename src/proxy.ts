@@ -4,7 +4,7 @@ import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/modules/auth/cookie-names";
 import { isPlatformHost } from "@/shared/http/host";
 
 const PROTECTED = ["/dashboard", "/calendar", "/bookings", "/courts", "/customers", "/employees", "/reports", "/settings", "/platform"];
-const TENANT_HOST_ALLOWED = ["/book", "/uploads", "/api/v1/public"];
+const TENANT_HOST_ALLOWED = ["/book", "/uploads", "/masks.js", "/api/v1/public"];
 
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;

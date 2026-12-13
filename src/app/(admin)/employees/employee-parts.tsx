@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import type { listEmployees, listRoles } from "@/modules/employees/service";
 import { changeRoleAction, inviteEmployeeAction, resendInviteAction, setStatusAction } from "./actions";
 
-const field = "rounded border px-2 py-1 text-sm";
+const field = "";
 
 type Employee = Awaited<ReturnType<typeof listEmployees>>[number];
 type Roles = Awaited<ReturnType<typeof listRoles>>;

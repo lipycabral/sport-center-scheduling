@@ -97,7 +97,7 @@ export function DetailsForm({ info, court, chosen, date, color, time }: { info: 
           <input name="name" required minLength={2} autoComplete="name" className={field} />
         </label>
         <label className="flex flex-col gap-1 text-sm">Celular com DDD
-          <input name="phone" required inputMode="tel" autoComplete="tel" placeholder="(68) 99999-9999" className={field} />
+          <input name="phone" data-mask="phone" maxLength={15} required inputMode="tel" autoComplete="tel" placeholder="(68) 99999-9999" className={field} />
         </label>
         <label className="flex flex-col gap-1 text-sm">E-mail (opcional)
           <input name="email" type="email" autoComplete="email" className={field} />

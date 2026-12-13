@@ -6,7 +6,7 @@ import { anonymizeCustomerAction, updateCustomerAction } from "../actions";
 import { CUSTOMER_ERRORS } from "../error-messages";
 
 const MESSAGES: Record<string, string> = { created: "Cliente cadastrado.", updated: "Dados salvos.", anonymized: "Dados pessoais anonimizados." };
-const field = "rounded border px-2 py-1 text-sm";
+const field = "";
 
 type Customer = Awaited<ReturnType<typeof getCustomer>>;
 type Fmt = (d: Date) => string;
@@ -31,7 +31,7 @@ export function EditArea({ customer, canUpdate, fmt }: { customer: Customer; can
       <form action={updateCustomerAction} className="flex flex-wrap items-end gap-2">
         <input type="hidden" name="id" value={customer.id} />
         <label className="flex flex-col text-xs">Nome<input name="name" required minLength={2} defaultValue={customer.name} className={field} /></label>
-        <label className="flex flex-col text-xs">Celular<input name="phone" required defaultValue={customer.phone} className={field} /></label>
+        <label className="flex flex-col text-xs">Celular<input name="phone" data-mask="phone" maxLength={15} inputMode="tel" required defaultValue={customer.phone} className={field} /></label>
         <label className="flex flex-col text-xs">E-mail<input name="email" type="email" defaultValue={customer.email ?? ""} className={field} /></label>
         <Button type="submit" size="sm">Salvar</Button>
       </form>

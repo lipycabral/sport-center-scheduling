@@ -4,7 +4,7 @@ import { accessState } from "@/modules/subscriptions/access";
 import { updateAccountAction } from "./actions";
 
 const day = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
-const field = "rounded border px-2 py-1 text-sm";
+const field = "";
 
 type Tenant = Prisma.TenantGetPayload<{ include: { subscription: true; domains: true; users: true } }>;
 type Plan = { id: string; name: string };
