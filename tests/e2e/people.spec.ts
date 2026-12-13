@@ -28,6 +28,7 @@ test("owner registers, edits, finds and anonymises a customer", async ({ page })
   await page.getByRole("link", { name: `${name} Editado` }).click();
 
   await page.getByRole("button", { name: "Anonimizar dados" }).click();
+  await page.locator("dialog.confirm").getByRole("button", { name: "Anonimizar" }).click();
   await expect(page.getByText("Dados pessoais anonimizados.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Cliente anonimizado" })).toBeVisible();
   await page.goto(`/customers?q=${encodeURIComponent(name)}`);
@@ -51,6 +52,7 @@ test("owner invites an employee, changes the role and deactivates; owner cannot 
   await expect(page.getByRole("listitem").filter({ hasText: email })).toContainText("Gerente");
 
   await page.getByRole("listitem").filter({ hasText: email }).getByRole("button", { name: "Desativar" }).click();
+  await page.locator("dialog.confirm").getByRole("button", { name: "Desativar" }).click();
   await expect(page.getByText("Funcionário desativado.")).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: email })).toContainText("Inativo");
 

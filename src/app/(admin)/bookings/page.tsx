@@ -9,6 +9,7 @@ import { AppError } from "@/shared/errors/app-error";
 import { dateTimeFormatter, pageCount, pick } from "../page-helpers";
 import { BookingsTable, FilterForm, PageNav } from "./bookings-parts";
 import { BOOKING_ERRORS } from "./error-messages";
+import { Toast } from "@/components/toast";
 
 export default async function BookingsPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const auth = await pageAuth();
@@ -34,7 +35,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         {auth.permissions.has("bookings.create") && <Link href="/bookings/new"><Button>Nova reserva</Button></Link>}
       </div>
       <FilterForm q={q} courts={courts} />
-      {invalid && <p role="alert" className="text-sm text-red-700">{BOOKING_ERRORS.VALIDATION_ERROR}</p>}
+      {invalid && <Toast kind="error">{BOOKING_ERRORS.VALIDATION_ERROR}</Toast>}
       {result && result.items.length === 0 && <p className="text-sm">Nenhuma reserva encontrada.</p>}
       {result && result.items.length > 0 && <BookingsTable result={result} fmt={fmt} />}
       {result && <PageNav result={result} pages={pages} pageLink={pageLink} />}

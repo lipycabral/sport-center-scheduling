@@ -12,6 +12,7 @@ const ERRORS: Record<string, string> = {
   SUBSCRIPTION_READ_ONLY: "Assinatura vencida: o painel está somente leitura.",
 };
 import { EmployeeRow, InviteSection } from "./employee-parts";
+import { Toast } from "@/components/toast";
 
 export default async function EmployeesPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const auth = await pageAuth();
@@ -24,8 +25,8 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-3xl font-extrabold tracking-tight">Funcionários</h1>
-      {q.ok && <p className="text-sm text-green-700">{MESSAGES[q.ok] ?? "Feito."}</p>}
-      {q.error && <p role="alert" className="text-sm text-red-700">{ERRORS[q.error] ?? "Não foi possível concluir."}</p>}
+      {q.ok && <Toast kind="success">{MESSAGES[q.ok] ?? "Feito."}</Toast>}
+      {q.error && <Toast kind="error">{ERRORS[q.error] ?? "Não foi possível concluir."}</Toast>}
       <ul className="flex flex-col gap-2">
         {employees.map((e) => (<EmployeeRow key={e.id} e={e} roles={roles} can={can} self={auth.userId} />))}
       </ul>

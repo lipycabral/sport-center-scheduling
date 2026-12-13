@@ -4,6 +4,7 @@ import { pageAuth } from "@/modules/auth/server";
 import { requirePermission } from "@/modules/auth/session";
 import { listCourts } from "@/modules/courts/service";
 import { Button } from "@/components/ui/button";
+import { Toast } from "@/components/toast";
 
 export default async function CourtsPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const auth = await pageAuth();
@@ -19,7 +20,7 @@ export default async function CourtsPage({ searchParams }: { searchParams: Promi
           <Link href="/courts/new"><Button>Nova quadra</Button></Link>
         )}
       </div>
-      {ok === "deleted" && <p className="text-sm text-green-700">Quadra excluída.</p>}
+      {ok === "deleted" && <Toast kind="success">Quadra excluída.</Toast>}
       {courts.length === 0 && <p className="text-sm">Nenhuma quadra cadastrada ainda.</p>}
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {courts.map((c) => (

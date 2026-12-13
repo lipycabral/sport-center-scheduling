@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { pageAuth } from "@/modules/auth/server";
 import { logoutAction } from "../../(auth)/actions";
+import { SubmitButton } from "@/components/submit-button";
 
 export default async function PlatformLayout({ children }: { children: React.ReactNode }) {
   const auth = await pageAuth();
@@ -10,7 +10,7 @@ export default async function PlatformLayout({ children }: { children: React.Rea
     <div className="p-6">
       <header className="mb-6 flex items-center justify-between">
         <strong>Plataforma</strong>
-        <form action={logoutAction}><Button type="submit" variant="outline" size="sm">Sair</Button></form>
+        <form action={logoutAction}><SubmitButton variant="outline" size="sm">Sair</SubmitButton></form>
       </header>
       {children}
     </div>

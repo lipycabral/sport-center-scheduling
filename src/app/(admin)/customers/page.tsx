@@ -6,6 +6,7 @@ import { AppError } from "@/shared/errors/app-error";
 import { pageCount, pick } from "../page-helpers";
 import { CustomersTable, NewCustomerSection, PageNav, SearchForm } from "./customer-parts";
 import { CUSTOMER_ERRORS } from "./error-messages";
+import { Toast } from "@/components/toast";
 
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const auth = await pageAuth();
@@ -23,7 +24,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-3xl font-extrabold tracking-tight">Clientes</h1>
-      {q.error && <p role="alert" className="text-sm text-red-700">{CUSTOMER_ERRORS[q.error] ?? "Não foi possível concluir."}</p>}
+      {q.error && <Toast kind="error">{CUSTOMER_ERRORS[q.error] ?? "Não foi possível concluir."}</Toast>}
       <SearchForm q={q.q} />
       {result && result.items.length === 0 && <p className="text-sm">Nenhum cliente encontrado.</p>}
       {result && result.items.length > 0 && <CustomersTable result={result} />}

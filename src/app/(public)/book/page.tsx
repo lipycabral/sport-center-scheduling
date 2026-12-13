@@ -4,6 +4,7 @@ import { AppError } from "@/shared/errors/app-error";
 import { getPublicInfo, getPublicSlots } from "@/modules/public-booking/service";
 import { isLocalDate, localDateOf } from "@/shared/utils/time";
 import { CourtList, DetailsForm, Header, SlotPicker } from "./book-sections";
+import { Toast } from "@/components/toast";
 
 const ERRORS: Record<string, string> = {
   CONFLICT: "Esse horário acabou de ser reservado ou atingiu o limite de reservas ativas deste telefone. Escolha outro.",
@@ -43,7 +44,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
     <main className="min-h-screen bg-white">
       <Header info={info} color={color} />
       <div className="mx-auto flex max-w-2xl flex-col gap-5 px-4 pb-16 sm:px-6">
-        {q.error && <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{ERRORS[q.error] ?? "Não foi possível concluir."}</p>}
+        {q.error && <Toast kind="error">{ERRORS[q.error] ?? "Não foi possível concluir."}</Toast>}
         <Step {...view} />
       </div>
     </main>

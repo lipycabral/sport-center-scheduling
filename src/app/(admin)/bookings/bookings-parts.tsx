@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import type { listBookings } from "@/modules/bookings/service";
 import type { listCourts } from "@/modules/courts/service";
 import { STATUS_LABEL } from "./error-messages";
+import { SubmitButton } from "@/components/submit-button";
 
 const field = "";
 
@@ -33,7 +33,7 @@ export function FilterForm({ q, courts }: { q: Query; courts: Awaited<ReturnType
           {Object.entries(STATUS_LABEL).map(([v, l]) => (<option key={v} value={v}>{l}</option>))}
         </select>
       </label>
-      <Button type="submit" variant="outline" size="sm">Filtrar</Button>
+      <SubmitButton variant="outline" size="sm">Filtrar</SubmitButton>
     </form>
   );
 }

@@ -1,7 +1,7 @@
-import { Button } from "@/components/ui/button";
 import type { getDomain } from "@/modules/domains/service";
 import type { getSettings } from "@/modules/tenants/settings";
 import { addDomainAction, removeDomainAction, updateSettingsAction, uploadLogoAction, verifyDomainAction } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 export const ERRORS: Record<string, string> = {
   VALIDATION_ERROR: "Confira os campos do formulário.",
@@ -71,7 +71,7 @@ export function SettingsForm({ loaded }: { loaded: Loaded }) {
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">Política de privacidade
           <textarea name="privacyPolicy" rows={3} defaultValue={settings.privacyPolicy ?? ""} className={box} />
         </label>
-        <Button type="submit" className="self-start">Salvar</Button>
+        <SubmitButton className="self-start">Salvar</SubmitButton>
       </form>
     </section>
   );
@@ -87,7 +87,7 @@ export function LogoSection({ tenant }: { tenant: Loaded["tenant"] }) {
       )}
       <form action={uploadLogoAction} className="flex items-center gap-2">
         <input type="file" name="file" accept="image/png,image/jpeg,image/webp" required className="text-sm" />
-        <Button type="submit" variant="outline">Enviar</Button>
+        <SubmitButton variant="outline">Enviar</SubmitButton>
       </form>
     </section>
   );
@@ -110,14 +110,14 @@ export function DomainSection({ domain }: { domain: Awaited<ReturnType<typeof ge
             </p>
           )}
           <div className="flex gap-2">
-            <form action={verifyDomainAction}><Button type="submit">Verificar agora</Button></form>
-            <form action={removeDomainAction}><Button type="submit" variant="outline">Remover</Button></form>
+            <form action={verifyDomainAction}><SubmitButton>Verificar agora</SubmitButton></form>
+            <form action={removeDomainAction}><SubmitButton variant="outline" data-confirm="Remover o domínio próprio? A página pública deixa de abrir por ele." data-confirm-label="Remover domínio">Remover</SubmitButton></form>
           </div>
         </>
       ) : (
         <form action={addDomainAction} className="flex gap-2">
           <input name="domain" required placeholder="agenda.suaarena.com.br" className="flex-1" />
-          <Button type="submit">Adicionar</Button>
+          <SubmitButton>Adicionar</SubmitButton>
         </form>
       )}
     </section>

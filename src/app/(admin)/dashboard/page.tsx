@@ -7,6 +7,7 @@ import { listCourts } from "@/modules/courts/service";
 import { AppError } from "@/shared/errors/app-error";
 import { PeriodFilter } from "../period-filter";
 import { STATUS_LABEL } from "../bookings/error-messages";
+import { Toast } from "@/components/toast";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const pct = (n: number) => `${n.toLocaleString("pt-BR")}%`;
@@ -42,7 +43,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <div className="flex flex-col gap-4">
       <h1 className="text-3xl font-extrabold tracking-tight">Dashboard</h1>
       <PeriodFilter query={q} courts={courts} />
-      {!data && <p role="alert" className="text-sm text-red-700">Período inválido. Use no máximo 366 dias.</p>}
+      {!data && <Toast kind="error">Período inválido. Use no máximo 366 dias.</Toast>}
       {data && (
         <>
           <p className="text-sm">Período: {brDate(data.period.from)} a {brDate(data.period.to)}</p>

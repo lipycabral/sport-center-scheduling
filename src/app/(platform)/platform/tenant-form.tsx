@@ -1,7 +1,7 @@
-import { Button } from "@/components/ui/button";
 import type { Prisma } from "@/generated/prisma/client";
 import { accessState } from "@/modules/subscriptions/access";
 import { updateAccountAction } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 const day = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 const field = "";
@@ -48,7 +48,7 @@ export function TenantForm({ t, plans }: { t: Tenant; plans: Plan[] }) {
       <label className="text-xs">Válido até
         <input type="date" name="validUntil" defaultValue={day(sub?.validUntil ?? null)} className={`${field} block`} />
       </label>
-      <Button type="submit" size="sm">Salvar</Button>
+      <SubmitButton size="sm">Salvar</SubmitButton>
     </div>
   </form>
   );

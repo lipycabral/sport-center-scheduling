@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { pageAuth } from "@/modules/auth/server";
 import { MENU } from "@/shared/constants/menu";
 import { logoutAction } from "../(auth)/actions";
+import { SubmitButton } from "@/components/submit-button";
 
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -26,7 +26,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           ))}
         </nav>
         <form action={logoutAction}>
-          <Button type="submit" variant="outline" size="sm" className="w-full">Sair</Button>
+          <SubmitButton variant="outline" size="sm" className="w-full">Sair</SubmitButton>
         </form>
       </aside>
       <main className="min-w-0 flex-1 px-4 py-6 md:px-10 md:py-9">

@@ -7,6 +7,7 @@ import { parseId } from "@/shared/utils/ids";
 import { localToUtc } from "@/shared/utils/time";
 import { BlocksSection, DeleteSection, DetailsSection, ImageSection, ScheduleSection } from "../court-sections";
 import { COURT_ERRORS } from "../error-messages";
+import { Toast } from "@/components/toast";
 
 const MESSAGES: Record<string, string> = {
   created: "Quadra criada.",
@@ -29,8 +30,8 @@ function Header({ name, q }: { name: string; q: Record<string, string> }) {
   return (
     <header className="flex flex-col gap-2">
       <h1 className="text-3xl font-extrabold tracking-tight">{name}</h1>
-      {q.ok && <p className="text-sm text-green-700">{MESSAGES[q.ok] ?? "Feito."}</p>}
-      {q.error && <p role="alert" className="text-sm text-red-700">{COURT_ERRORS[q.error] ?? "Não foi possível concluir."}</p>}
+      {q.ok && <Toast kind="success">{MESSAGES[q.ok] ?? "Feito."}</Toast>}
+      {q.error && <Toast kind="error">{COURT_ERRORS[q.error] ?? "Não foi possível concluir."}</Toast>}
     </header>
   );
 }

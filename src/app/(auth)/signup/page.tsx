@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { signupAction } from "../actions";
+import { Toast } from "@/components/toast";
+import { SubmitButton } from "@/components/submit-button";
 
 const TIMEZONES = [
   ["America/Sao_Paulo", "Brasília (UTC-3)"],
@@ -28,11 +29,11 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       <h1 className="text-3xl font-extrabold tracking-tight">Criar conta</h1>
       <p className="text-sm">Teste grátis por 14 dias, sem cartão.</p>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <Toast kind="error">
           {error === "RATE_LIMITED"
             ? "Muitas tentativas. Aguarde um pouco."
             : "Confira os dados. A senha deve ter de 10 a 128 caracteres."}
-        </p>
+        </Toast>
       )}
       <form action={signupAction} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm">
@@ -59,7 +60,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
             ))}
           </select>
         </label>
-        <Button type="submit">Criar conta</Button>
+        <SubmitButton>Criar conta</SubmitButton>
       </form>
       <Link href="/login" className="text-sm underline">Já tenho conta</Link>
     </>

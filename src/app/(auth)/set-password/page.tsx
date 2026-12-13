@@ -1,5 +1,6 @@
-import { Button } from "@/components/ui/button";
 import { setPasswordAction } from "../actions";
+import { Toast } from "@/components/toast";
+import { SubmitButton } from "@/components/submit-button";
 
 export default async function SetPasswordPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const { token = "", error } = await searchParams;
@@ -7,9 +8,9 @@ export default async function SetPasswordPage({ searchParams }: { searchParams: 
     <>
       <h1 className="text-3xl font-extrabold tracking-tight">Definir senha</h1>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <Toast kind="error">
           {error === "BAD_REQUEST" ? "Link inválido ou expirado." : "A senha deve ter de 10 a 128 caracteres."}
-        </p>
+        </Toast>
       )}
       <form action={setPasswordAction} className="flex flex-col gap-3">
         <input type="hidden" name="token" value={token} />
@@ -17,7 +18,7 @@ export default async function SetPasswordPage({ searchParams }: { searchParams: 
           Nova senha
           <input name="password" type="password" required minLength={10} maxLength={128} autoComplete="new-password"  />
         </label>
-        <Button type="submit">Salvar senha</Button>
+        <SubmitButton>Salvar senha</SubmitButton>
       </form>
     </>
   );

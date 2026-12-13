@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import type { getCourt, findBlockConflicts, listBlocks } from "@/modules/courts/service";
 import { minutesToTime, utcToLocalInput } from "@/shared/utils/time";
 import {
@@ -10,6 +9,7 @@ import {
   uploadCourtImageAction,
 } from "./actions";
 import { CourtFields } from "./court-form";
+import { SubmitButton } from "@/components/submit-button";
 
 export const DAYS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 export const REASONS: Record<string, string> = {
@@ -31,7 +31,7 @@ export function DetailsSection({ court, can }: { court: Court; can: Can }) {
         <form action={updateCourtAction} className="flex flex-col gap-4">
           <input type="hidden" name="id" value={court.id} />
           <CourtFields court={court} />
-          <Button type="submit" className="self-start">Salvar</Button>
+          <SubmitButton className="self-start">Salvar</SubmitButton>
         </form>
       ) : (
         <p className="text-sm">{court.sportType} · R$ {court.hourlyPrice.toString()}/h · duração padrão {court.defaultDurationMinutes} min</p>
@@ -52,7 +52,7 @@ export function ImageSection({ court, can }: { court: Court; can: Can }) {
         <form action={uploadCourtImageAction} className="flex items-center gap-2">
           <input type="hidden" name="id" value={court.id} />
           <input type="file" name="file" accept="image/png,image/jpeg,image/webp" required className="text-sm" />
-          <Button type="submit" variant="outline">Enviar</Button>
+          <SubmitButton variant="outline">Enviar</SubmitButton>
         </form>
       )}
     </section>
@@ -76,7 +76,7 @@ export function ScheduleSection({ court, can }: { court: Court; can: Can }) {
             <input type="time" name={`close_${s.dayOfWeek}`} defaultValue={minutesToTime(s.closingMinute === 1440 ? 1439 : s.closingMinute)} disabled={!can("courts.update")} className={field} />
           </div>
         ))}
-        {can("courts.update") && <Button type="submit" className="self-start">Salvar horários</Button>}
+        {can("courts.update") && <SubmitButton className="self-start">Salvar horários</SubmitButton>}
       </form>
     </section>
   );
@@ -99,7 +99,7 @@ export function BlocksSection({ court, blocks, conflicts, q, can, tz, fmt }: { c
               <form action={removeBlockAction}>
                 <input type="hidden" name="id" value={court.id} />
                 <input type="hidden" name="blockId" value={b.id} />
-                <Button type="submit" variant="outline" size="sm">Remover</Button>
+                <SubmitButton variant="outline" size="sm" data-confirm="Remover este bloqueio?" data-confirm-label="Remover">Remover</SubmitButton>
               </form>
             )}
           </li>
@@ -125,7 +125,7 @@ export function BlocksSection({ court, blocks, conflicts, q, can, tz, fmt }: { c
               <label className="flex flex-col gap-1">Motivo do cancelamento (registrado nas reservas)
                 <input name="cancellationReason" required minLength={3} className={field} />
               </label>
-              <Button type="submit" className="self-start">Cancelar as reservas e bloquear</Button>
+              <SubmitButton className="self-start" data-confirm="Cancelar as reservas deste período e bloquear a quadra? Os clientes não são avisados automaticamente." data-confirm-label="Cancelar e bloquear">Cancelar as reservas e bloquear</SubmitButton>
             </form>
           ) : (
             <p>Peça a alguém com permissão para cancelar reservas.</p>
@@ -150,7 +150,7 @@ export function BlocksSection({ court, blocks, conflicts, q, can, tz, fmt }: { c
           <label className="flex flex-col text-xs">Observação
             <input name="note" maxLength={300} defaultValue={q.note} className={field} />
           </label>
-          <Button type="submit" size="sm">Bloquear período</Button>
+          <SubmitButton size="sm">Bloquear período</SubmitButton>
         </form>
       )}
       <p className="text-xs">Horários no fuso {tz}. {utcToLocalInput(new Date(), tz).replace("T", " ")} agora.</p>
@@ -165,7 +165,7 @@ export function DeleteSection({ court }: { court: Court }) {
       <p className="text-sm">Só é possível sem reservas futuras. O histórico é mantido.</p>
       <form action={deleteCourtAction}>
         <input type="hidden" name="id" value={court.id} />
-        <Button type="submit" variant="outline">Excluir quadra</Button>
+        <SubmitButton variant="outline" data-confirm="Excluir esta quadra? Ela deixa de aparecer, mas o histórico de reservas é mantido." data-confirm-label="Excluir quadra">Excluir quadra</SubmitButton>
       </form>
     </section>
   );

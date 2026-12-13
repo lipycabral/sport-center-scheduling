@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { loginAction } from "../actions";
+import { Toast } from "@/components/toast";
+import { SubmitButton } from "@/components/submit-button";
 
 const MESSAGES: Record<string, string> = {
   UNAUTHORIZED: "E-mail ou senha inválidos.",
@@ -14,9 +15,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <h1 className="text-3xl font-extrabold tracking-tight">Entrar</h1>
-      {reset && <p className="text-sm text-green-700">Senha atualizada. Entre com a nova senha.</p>}
-      {verified && <p className="text-sm text-green-700">E-mail confirmado. Você já pode entrar.</p>}
-      {error && <p role="alert" className="text-sm text-red-700">{MESSAGES[error] ?? "Não foi possível entrar."}</p>}
+      {reset && <Toast kind="success">Senha atualizada. Entre com a nova senha.</Toast>}
+      {verified && <Toast kind="success">E-mail confirmado. Você já pode entrar.</Toast>}
+      {error && <Toast kind="error">{MESSAGES[error] ?? "Não foi possível entrar."}</Toast>}
       <form action={loginAction} className="flex flex-col gap-3">
         <input type="hidden" name="next" value={next} />
         <label className="flex flex-col gap-1 text-sm">
@@ -27,7 +28,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           Senha
           <input name="password" type="password" required autoComplete="current-password"  />
         </label>
-        <Button type="submit">Entrar</Button>
+        <SubmitButton>Entrar</SubmitButton>
       </form>
       <Link href="/forgot-password" className="text-sm underline">Esqueci minha senha</Link>
     </>

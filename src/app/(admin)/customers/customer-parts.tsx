@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import type { listCustomers } from "@/modules/customers/service";
 import { createCustomerAction } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 const field = "";
 
@@ -13,7 +13,7 @@ export function SearchForm({ q }: { q: string | undefined }) {
       <label className="flex flex-col text-xs">Nome, e-mail ou telefone
         <input name="q" defaultValue={q} className={field} />
       </label>
-      <Button type="submit" variant="outline" size="sm">Buscar</Button>
+      <SubmitButton variant="outline" size="sm">Buscar</SubmitButton>
     </form>
   );
 }
@@ -56,7 +56,7 @@ export function NewCustomerSection() {
           <label className="flex flex-col text-xs">Nome<input name="name" required minLength={2} className={field} /></label>
           <label className="flex flex-col text-xs">Celular com DDD<input name="phone" data-mask="phone" maxLength={15} required inputMode="tel" className={field} /></label>
           <label className="flex flex-col text-xs">E-mail<input name="email" type="email" className={field} /></label>
-          <Button type="submit" size="sm">Cadastrar</Button>
+          <SubmitButton size="sm">Cadastrar</SubmitButton>
         </form>
       </section>
   );

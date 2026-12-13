@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 
 const RANGES: Record<string, string> = { today: "Hoje", "7d": "Últimos 7 dias", "30d": "Últimos 30 dias", month: "Este mês", last_month: "Mês anterior", custom: "Período personalizado" };
 const field = "";
@@ -20,7 +20,7 @@ export function PeriodFilter({ query, courts, extra }: { query: Record<string, s
           {courts.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}
         </select>
       </label>
-      <Button type="submit" variant="outline" size="sm">Aplicar</Button>
+      <SubmitButton variant="outline" size="sm">Aplicar</SubmitButton>
     </form>
   );
 }

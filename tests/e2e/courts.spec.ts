@@ -47,9 +47,11 @@ test("owner manages a court end to end", async ({ page }) => {
   await expect(page.getByText(/bloqueios em conflito/)).toBeVisible();
 
   await page.getByRole("button", { name: "Remover" }).click();
+  await page.locator("dialog.confirm").getByRole("button", { name: "Remover" }).click();
   await expect(page.getByText("Nenhum bloqueio futuro.")).toBeVisible();
 
   await page.getByRole("button", { name: "Excluir quadra" }).click();
+  await page.locator("dialog.confirm").getByRole("button", { name: "Excluir quadra" }).click();
   await expect(page).toHaveURL(/\/courts\?ok=deleted/);
   await expect(page.getByText(name)).toHaveCount(0);
 });

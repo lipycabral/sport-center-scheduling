@@ -1,6 +1,6 @@
-import { Button } from "@/components/ui/button";
 import type { listEmployees, listRoles } from "@/modules/employees/service";
 import { changeRoleAction, inviteEmployeeAction, resendInviteAction, setStatusAction } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 const field = "";
 
@@ -13,6 +13,9 @@ function statusLabel(e: Employee) {
   return e.invitePending ? "Convite pendente" : "Ativo";
 }
 
+const statusConfirm = (status: string) =>
+  status === "ACTIVE" ? { "data-confirm": "Desativar este funcionário? Ele perde o acesso na hora.", "data-confirm-label": "Desativar" } : {};
+
 export function RowActions({ e, roles, can, self }: { e: Employee; roles: Roles; can: Can; self: string }) {
   return (
   <span className="flex flex-wrap items-center gap-2">
@@ -22,20 +25,20 @@ export function RowActions({ e, roles, can, self }: { e: Employee; roles: Roles;
         <select name="roleId" defaultValue={e.roleId ?? ""} className={field} aria-label={`Papel de ${e.name}`}>
           {roles.map((r) => (<option key={r.id} value={r.id}>{r.name}</option>))}
         </select>
-        <Button type="submit" variant="outline" size="sm">Alterar papel</Button>
+        <SubmitButton variant="outline" size="sm">Alterar papel</SubmitButton>
       </form>
     )}
     {can("users.create") && e.invitePending && (
       <form action={resendInviteAction}>
         <input type="hidden" name="id" value={e.id} />
-        <Button type="submit" variant="outline" size="sm">Reenviar convite</Button>
+        <SubmitButton variant="outline" size="sm">Reenviar convite</SubmitButton>
       </form>
     )}
     {can("users.deactivate") && e.id !== self && (
       <form action={setStatusAction}>
         <input type="hidden" name="id" value={e.id} />
         <input type="hidden" name="status" value={e.status === "ACTIVE" ? "INACTIVE" : "ACTIVE"} />
-        <Button type="submit" variant="outline" size="sm">{e.status === "ACTIVE" ? "Desativar" : "Reativar"}</Button>
+        <SubmitButton variant="outline" size="sm" {...statusConfirm(e.status)}>{e.status === "ACTIVE" ? "Desativar" : "Reativar"}</SubmitButton>
       </form>
     )}
   </span>
@@ -65,7 +68,7 @@ export function InviteSection({ roles }: { roles: Roles }) {
               {roles.map((r) => (<option key={r.id} value={r.id}>{r.name}</option>))}
             </select>
           </label>
-          <Button type="submit" size="sm">Enviar convite</Button>
+          <SubmitButton size="sm">Enviar convite</SubmitButton>
         </form>
       </section>
   );

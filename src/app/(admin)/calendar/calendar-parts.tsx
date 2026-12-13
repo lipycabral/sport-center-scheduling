@@ -3,6 +3,7 @@ import type { buildGrid } from "@/modules/calendar/grid";
 import type { getCalendar } from "@/modules/calendar/service";
 import { minutesToTime } from "@/shared/utils/time";
 import { STATUS_LABEL } from "../bookings/error-messages";
+import { SubmitButton } from "@/components/submit-button";
 
 export const VIEWS = { day: "Dia", week: "Semana", month: "Mês" } as const;
 const BLOCK_REASON: Record<string, string> = { MAINTENANCE: "Manutenção", PRIVATE_EVENT: "Evento particular", UNAVAILABLE: "Indisponível", INTERNAL_USE: "Uso interno" };
@@ -59,7 +60,7 @@ export function Filters({ cal, q }: { cal: Cal; q: Query }) {
           {Object.entries(STATUS_LABEL).map(([v, l]) => (<option key={v} value={v}>{l}</option>))}
         </select>
       </label>
-      <button type="submit" className="h-10 rounded-xl border border-input bg-white px-4 text-sm font-semibold hover:border-primary">Filtrar</button>
+      <SubmitButton variant="outline" pendingText="Filtrando...">Filtrar</SubmitButton>
     </form>
   );
 }

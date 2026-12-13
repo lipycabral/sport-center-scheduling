@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import type { getCustomer } from "@/modules/customers/service";
 import { STATUS_LABEL } from "../../bookings/error-messages";
 import { anonymizeCustomerAction, updateCustomerAction } from "../actions";
 import { CUSTOMER_ERRORS } from "../error-messages";
+import { Toast } from "@/components/toast";
+import { SubmitButton } from "@/components/submit-button";
 
 const MESSAGES: Record<string, string> = { created: "Cliente cadastrado.", updated: "Dados salvos.", anonymized: "Dados pessoais anonimizados." };
 const field = "";
@@ -15,8 +16,8 @@ export function Header({ customer, q }: { customer: Customer; q: Record<string, 
   return (
     <header className="flex flex-col gap-1">
       <h1 className="text-3xl font-extrabold tracking-tight">{customer.name}</h1>
-      {q.ok && <p className="text-sm text-green-700">{MESSAGES[q.ok] ?? "Feito."}</p>}
-      {q.error && <p role="alert" className="text-sm text-red-700">{CUSTOMER_ERRORS[q.error] ?? "Não foi possível concluir."}</p>}
+      {q.ok && <Toast kind="success">{MESSAGES[q.ok] ?? "Feito."}</Toast>}
+      {q.error && <Toast kind="error">{CUSTOMER_ERRORS[q.error] ?? "Não foi possível concluir."}</Toast>}
     </header>
   );
 }
@@ -33,7 +34,7 @@ export function EditArea({ customer, canUpdate, fmt }: { customer: Customer; can
         <label className="flex flex-col text-xs">Nome<input name="name" required minLength={2} defaultValue={customer.name} className={field} /></label>
         <label className="flex flex-col text-xs">Celular<input name="phone" data-mask="phone" maxLength={15} inputMode="tel" required defaultValue={customer.phone} className={field} /></label>
         <label className="flex flex-col text-xs">E-mail<input name="email" type="email" defaultValue={customer.email ?? ""} className={field} /></label>
-        <Button type="submit" size="sm">Salvar</Button>
+        <SubmitButton size="sm">Salvar</SubmitButton>
       </form>
     )
   )}
@@ -64,7 +65,7 @@ export function AnonymizeSection({ customer }: { customer: Customer }) {
         <p className="text-sm">Apaga nome, celular e e-mail. As reservas ficam no histórico. Não pode ser desfeito.</p>
         <form action={anonymizeCustomerAction}>
           <input type="hidden" name="id" value={customer.id} />
-          <Button type="submit" variant="outline">Anonimizar dados</Button>
+          <SubmitButton variant="outline" data-confirm="Anonimizar os dados deste cliente? O nome, telefone e e-mail serão apagados e isso não pode ser desfeito." data-confirm-label="Anonimizar">Anonimizar dados</SubmitButton>
         </form>
       </section>
   );

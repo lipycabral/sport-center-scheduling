@@ -26,6 +26,7 @@ test("a visitor books a slot on the tenant domain, sees the status link and canc
   await expect(page.getByText("Confirmada", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Cancelar reserva" }).click();
+  await page.locator("dialog.confirm").getByRole("button", { name: "Cancelar reserva" }).click();
   await expect(page.getByText("Reserva cancelada.")).toBeVisible();
   await expect(page.getByText("Cancelada", { exact: true })).toBeVisible();
 

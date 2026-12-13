@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { AppError } from "@/shared/errors/app-error";
 import { getPublicBookingByToken } from "@/modules/public-booking/service";
 import { cancelPublicBookingAction } from "../actions";
+import { Toast } from "@/components/toast";
+import { SubmitButton } from "@/components/submit-button";
 
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -20,9 +22,9 @@ export default async function BookingStatusPage({ params, searchParams }: { para
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-6">
       <h1 className="text-3xl font-extrabold tracking-tight">{booking.tenant.name}</h1>
-      {q.ok === "created" && <p className="text-sm text-green-700">Reserva confirmada! Guarde este link para consultar ou cancelar.</p>}
-      {q.ok === "cancelled" && <p className="text-sm text-green-700">Reserva cancelada.</p>}
-      {q.error && <p role="alert" className="text-sm text-red-700">Não foi possível cancelar. O prazo pode ter passado.</p>}
+      {q.ok === "created" && <Toast kind="success">Reserva confirmada! Guarde este link para consultar ou cancelar.</Toast>}
+      {q.ok === "cancelled" && <Toast kind="success">Reserva cancelada.</Toast>}
+      {q.error && <Toast kind="error">Não foi possível cancelar. O prazo pode ter passado.</Toast>}
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
         <dt>Cliente</dt><dd>{booking.customerName}</dd>
         <dt>Quadra</dt><dd>{booking.court}</dd>
@@ -35,7 +37,7 @@ export default async function BookingStatusPage({ params, searchParams }: { para
         <form action={cancelPublicBookingAction} className="flex flex-col gap-2">
           <input type="hidden" name="token" value={booking.token} />
           <p className="text-xs">Cancelamento gratuito até {fmt(booking.cancellationDeadline)}.</p>
-          <button type="submit" className="h-11 self-start rounded-xl border border-red-300 bg-white px-5 text-sm font-semibold text-red-700 hover:bg-red-50">Cancelar reserva</button>
+          <SubmitButton variant="destructive" className="self-start" pendingText="Cancelando..." data-confirm="Cancelar esta reserva? O horário volta a ficar livre." data-confirm-label="Cancelar reserva">Cancelar reserva</SubmitButton>
         </form>
       ) : (
         booking.status === "CONFIRMED" && (

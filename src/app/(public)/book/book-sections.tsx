@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { getPublicInfo, getPublicSlots } from "@/modules/public-booking/service";
 import { addDays } from "@/shared/utils/time";
 import { createPublicBookingAction } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 const field = "";
 
@@ -63,7 +64,7 @@ export function SlotPicker({ court, slots, date, today, color, time }: { court: 
         <label className="flex flex-col text-sm">Dia
           <input type="date" name="date" min={today} defaultValue={date} className={field} />
         </label>
-        <button type="submit" className="h-11 rounded-xl border border-input bg-white px-4 text-sm font-semibold hover:border-primary">Ver horários</button>
+        <SubmitButton variant="outline" className="h-11" pendingText="Buscando...">Ver horários</SubmitButton>
       </form>
       <nav className="flex flex-wrap gap-4 text-sm font-medium">
         {date > today && <Link href={`/book?courtId=${court.id}&date=${addDays(date, -1)}`} className="underline">Dia anterior</Link>}
@@ -112,7 +113,7 @@ export function DetailsForm({ info, court, chosen, date, color, time }: { info: 
           <input type="checkbox" name="consent" required className="mt-1" />
           Concordo com o uso dos meus dados para esta reserva.
         </label>
-        <button type="submit" className="h-12 self-start rounded-xl px-8 text-base font-bold text-white shadow-md hover:opacity-90" style={{ backgroundColor: color }}>Confirmar reserva</button>
+        <SubmitButton size="lg" className="self-start px-8 font-bold text-white hover:opacity-90" style={{ backgroundColor: color }} pendingText="Confirmando reserva...">Confirmar reserva</SubmitButton>
         <Link href={`/book?courtId=${court.id}&date=${date}`} className="text-sm underline">Voltar aos horários</Link>
       </form>
     </section>

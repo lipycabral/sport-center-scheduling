@@ -256,3 +256,19 @@
   }
   .court-card:hover { transform: translateY(-2px); box-shadow: 0 14px 32px -16px rgb(16 24 40 / 0.35); }
 }
+
+
+@layer components {
+  .toast-inline { position: fixed; top: 1rem; right: 1rem; z-index: 60; width: min(24rem, calc(100vw - 2rem)); border-radius: 1rem; background: #fff; padding: 0.9rem 1rem; font-size: 0.92rem; font-weight: 500; box-shadow: 0 16px 40px -12px rgb(16 24 40 / 0.35); border-left: 5px solid var(--primary); animation: toast-in 0.2s ease-out, toast-out 0.3s ease-in 8s forwards; }
+  .toast-error { border-left-color: var(--destructive); animation-delay: 0s, 10s; }
+  .toast-success { border-left-color: oklch(0.6 0.16 155); }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
+  @keyframes toast-out { to { opacity: 0; visibility: hidden; } }
+  dialog.confirm { margin: auto; max-width: min(26rem, calc(100vw - 2rem)); border: 0; border-radius: 1.25rem; padding: 1.5rem; box-shadow: 0 30px 80px -20px rgb(16 24 40 / 0.5); }
+  dialog.confirm::backdrop { background: rgb(16 24 40 / 0.45); }
+  dialog.confirm p { font-size: 1rem; font-weight: 600; line-height: 1.45; }
+  .confirm-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.25rem; }
+  .confirm-no, .confirm-yes { height: 2.5rem; border-radius: 0.75rem; padding: 0 1.1rem; font-weight: 600; cursor: pointer; }
+  .confirm-no { border: 1px solid var(--input); background: #fff; }
+  .confirm-yes { background: var(--destructive); color: #fff; }
+}

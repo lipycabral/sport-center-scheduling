@@ -50,6 +50,7 @@ test("owner creates, edits and cancels a booking and slot conflicts are refused"
 
   await page.fill('input[name="reason"]', "Cliente desistiu");
   await page.getByRole("button", { name: "Cancelar reserva" }).click();
+  await page.locator("dialog.confirm").getByRole("button", { name: "Cancelar reserva" }).click();
   await expect(page.getByText("Reserva cancelada.")).toBeVisible();
   await expect(page.getByText("Status: Cancelada")).toBeVisible();
   await expect(page.getByText("Motivo: Cliente desistiu")).toBeVisible();

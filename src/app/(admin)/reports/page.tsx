@@ -7,6 +7,7 @@ import { requirePermission } from "@/modules/auth/session";
 import { listCourts } from "@/modules/courts/service";
 import { AppError } from "@/shared/errors/app-error";
 import { PeriodFilter } from "../period-filter";
+import { Toast } from "@/components/toast";
 
 const TITLES: Record<ReportType, string> = {
   bookings: "Reservas por período",
@@ -47,7 +48,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         ))}
       </nav>
       <PeriodFilter query={q} courts={courts} extra={{ type }} />
-      {!report && <p role="alert" className="text-sm text-red-700">Período inválido. Use no máximo 366 dias.</p>}
+      {!report && <Toast kind="error">Período inválido. Use no máximo 366 dias.</Toast>}
       {report && (
         <section className="flex flex-col gap-2">
           <div className="flex items-center justify-between">

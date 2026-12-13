@@ -80,6 +80,7 @@ test("owner adds, verifies and removes the booking domain", async ({ page }) => 
   await page.getByRole("button", { name: "Verificar agora" }).click();
   await expect(page.getByText(/: Ativo$/)).toBeVisible();
   await page.getByRole("button", { name: "Remover" }).click();
+  await page.locator("dialog.confirm").getByRole("button", { name: "Remover domínio" }).click();
   await expect(page.getByPlaceholder("agenda.suaarena.com.br")).toBeVisible();
 });
 

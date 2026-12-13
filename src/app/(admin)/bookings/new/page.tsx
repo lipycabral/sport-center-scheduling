@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { pageAuth } from "@/modules/auth/server";
 import { requirePermission } from "@/modules/auth/session";
 import { listCourts } from "@/modules/courts/service";
 import { createBookingAction } from "../actions";
 import { BookingFields } from "../booking-fields";
 import { BOOKING_ERRORS } from "../error-messages";
+import { Toast } from "@/components/toast";
+import { SubmitButton } from "@/components/submit-button";
 
 const field = "";
 
@@ -19,7 +20,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
   return (
     <div className="flex max-w-xl flex-col gap-4">
       <h1 className="text-3xl font-extrabold tracking-tight">Nova reserva</h1>
-      {error && <p role="alert" className="text-sm text-red-700">{BOOKING_ERRORS[error] ?? "Não foi possível concluir."}</p>}
+      {error && <Toast kind="error">{BOOKING_ERRORS[error] ?? "Não foi possível concluir."}</Toast>}
       {courts.length === 0 ? (
         <p className="text-sm">Cadastre uma quadra ativa antes de reservar.</p>
       ) : (
@@ -37,7 +38,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
               <input name="customerEmail" type="email" className={field} />
             </label>
           </fieldset>
-          <Button type="submit" className="self-start">Criar reserva</Button>
+          <SubmitButton className="self-start">Criar reserva</SubmitButton>
         </form>
       )}
     </div>
