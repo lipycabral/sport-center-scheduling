@@ -14,7 +14,7 @@ function initialValues(timezone: string, booking?: Booking, defaults: Defaults =
     date: local.slice(0, 10),
     time: local.slice(11, 16),
     minutes: (booking.endAt.getTime() - booking.startAt.getTime()) / 60_000,
-    amount: booking.totalAmount.toString(),
+    amount: Number(booking.totalAmount).toFixed(2).replace(".", ","),
     notes: booking.notes ?? "",
   };
 }
@@ -39,7 +39,7 @@ export function BookingFields({ courts, timezone, booking, defaults }: { courts:
           <input type="number" name="durationMinutes" required min={15} step={15} defaultValue={v.minutes} className={field} />
         </label>
         <label className="flex flex-col gap-1 text-sm">Valor (R$, vazio calcula)
-          <input name="totalAmount" inputMode="decimal" defaultValue={v.amount} className={field} />
+          <input name="totalAmount" data-mask="money" placeholder="0,00" inputMode="decimal" defaultValue={v.amount} className={field} />
         </label>
       </div>
       <label className="flex flex-col gap-1 text-sm">Observações

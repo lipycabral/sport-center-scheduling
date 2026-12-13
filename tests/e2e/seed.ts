@@ -6,7 +6,7 @@ import { provisionTenant, syncSystemRoles } from "@/modules/tenants/provision";
 
 async function main() {
   await syncSystemRoles();
-  await prisma.rateLimit.deleteMany({ where: { OR: [{ key: { startsWith: "login:" } }, { key: { startsWith: "signup:" } }] } });
+  await prisma.rateLimit.deleteMany({ where: { OR: [{ key: { startsWith: "login:" } }, { key: { startsWith: "signup:" } }, { key: { startsWith: "public-" } }] } });
   const passwordHash = await hashPassword(E2E.password);
 
   if (!(await prisma.user.findUnique({ where: { email: E2E.email } }))) {

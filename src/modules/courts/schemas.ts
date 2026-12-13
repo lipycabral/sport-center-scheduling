@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const money = z.preprocess(
-  (v) => (typeof v === "string" ? v.trim().replace(",", ".") : v),
+  (v) => (typeof v === "string" ? (v.includes(",") ? v.trim().replace(/\./g, "").replace(",", ".") : v.trim()) : v),
   z.union([z.string(), z.number()]).transform(String).pipe(z.string().regex(/^\d{1,8}(\.\d{1,2})?$/, "Invalid amount")),
 );
 const optionalInt = (max: number) =>

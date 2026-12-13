@@ -10,7 +10,7 @@ function valuesOf(court?: Court) {
   return {
     name: court.name,
     sportType: court.sportType,
-    hourlyPrice: court.hourlyPrice.toString(),
+    hourlyPrice: court.hourlyPrice.toFixed(2).replace(".", ","),
     capacity: n(court.capacity),
     status: court.status,
     defaultDurationMinutes: court.defaultDurationMinutes,

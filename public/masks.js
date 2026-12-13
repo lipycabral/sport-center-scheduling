@@ -9,10 +9,10 @@
       return "(" + d.slice(0, 2) + ") " + tail;
     },
     money: function (v) {
-      var s = v.replace(/[^\d,]/g, "");
-      var i = s.indexOf(",");
-      if (i === -1) return s.slice(0, 8);
-      return s.slice(0, i).slice(0, 8) + "," + s.slice(i + 1).replace(/,/g, "").slice(0, 2);
+      var d = digits(v).replace(/^0+/, "").slice(0, 10);
+      if (d === "") return "";
+      d = d.padStart(3, "0");
+      return d.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + d.slice(-2);
     },
   };
   function apply(el) {

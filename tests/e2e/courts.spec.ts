@@ -18,7 +18,10 @@ test("owner manages a court end to end", async ({ page }) => {
   await page.goto("/courts/new");
   await page.fill('input[name="name"]', name);
   await page.fill('input[name="sportType"]', "beach tennis");
+  await page.locator('input[name="hourlyPrice"]').pressSequentially("123456");
+  await expect(page.locator('input[name="hourlyPrice"]')).toHaveValue("1.234,56");
   await page.fill('input[name="hourlyPrice"]', "120,50");
+  await expect(page.locator('input[name="hourlyPrice"]')).toHaveValue("120,50");
   await page.getByRole("button", { name: "Criar quadra" }).click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
   await expect(page.getByText("Quadra criada.")).toBeVisible();
