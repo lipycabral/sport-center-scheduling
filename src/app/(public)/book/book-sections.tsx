@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "./pending-link";
 import type { getPublicInfo, getPublicSlots } from "@/modules/public-booking/service";
 import { brl } from "@/shared/utils/money";
 import { addDays } from "@/shared/utils/time";
@@ -53,7 +53,7 @@ export function CourtList({ info }: { info: Info }) {
       <ul className="flex flex-col gap-3">
         {info.courts.map((c) => (
           <li key={c.id}>
-            <Link href={`/book?courtId=${c.id}`} className="card court-card">
+            <PendingLink href={`/book?courtId=${c.id}`} className="card court-card">
               {c.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={c.imageUrl} alt="" className="h-20 w-20 rounded-xl object-cover sm:w-28" />
@@ -65,7 +65,7 @@ export function CourtList({ info }: { info: Info }) {
                 <span className="text-sm text-muted-foreground">{c.sportType} · {c.defaultDurationMinutes} min</span>
               </span>
               <span className="pr-2 text-right"><strong className="block text-lg">{brl(c.hourlyPrice)}</strong><span className="text-xs text-muted-foreground">por hora</span></span>
-            </Link>
+            </PendingLink>
           </li>
         ))}
       </ul>
@@ -84,15 +84,15 @@ export function SlotPicker({ court, slots, date, today, color, time }: { court: 
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {slots.filter((s) => s.status === "AVAILABLE").map((s) => (
           <li key={s.startAt.toISOString()}>
-            <Link href={`/book?courtId=${court.id}&date=${date}&startAt=${encodeURIComponent(s.startAt.toISOString())}`} className="chip block !rounded-lg text-center" style={{ borderColor: color }}>
+            <PendingLink href={`/book?courtId=${court.id}&date=${date}&startAt=${encodeURIComponent(s.startAt.toISOString())}`} className="chip block !rounded-lg text-center" style={{ borderColor: color }}>
               <strong className="block text-base">{time(s.startAt)}</strong>
               <span className="text-xs font-medium text-muted-foreground">{brl(s.price)}</span>
-            </Link>
+            </PendingLink>
           </li>
         ))}
       </ul>
       </DayPicker>
-      <Link href="/book" className="tab self-start">Trocar quadra</Link>
+      <PendingLink href="/book" className="tab self-start">Trocar quadra</PendingLink>
     </section>
   );
 }
@@ -127,7 +127,7 @@ export function DetailsForm({ info, court, chosen, date, color, time }: { info: 
           Concordo com o uso dos meus dados para esta reserva.
         </label>
         <SubmitButton size="lg" className="self-start px-8 font-bold text-white hover:opacity-90" style={{ backgroundColor: color }} pendingText="Confirmando reserva...">Confirmar reserva</SubmitButton>
-        <Link href={`/book?courtId=${court.id}&date=${date}`} className="text-sm font-medium text-primary hover:underline">‹ Voltar aos horários</Link>
+        <PendingLink href={`/book?courtId=${court.id}&date=${date}`} className="text-sm font-medium text-primary hover:underline">‹ Voltar aos horários</PendingLink>
       </form>
     </section>
   );
