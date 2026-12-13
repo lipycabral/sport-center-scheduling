@@ -62,7 +62,17 @@ describe("public recurring bookings", () => {
     expect(r.count).toBe(2);
     expect(r.skipped).toEqual([
       { date: "2031-04-21", month: "2031-04", reason: "CONFLICT" },
-      { date: "2031-04-28", month: "2031-04", reason: "CONFLICT" },
+      { date: "2031-04-28", month: "2031-04", reason: "BLOCKED" },
+    ]);
+  });
+
+  it("reports dates beyond the maximum advance as too far, not as taken", async () => {
+    const { host, court } = await setup({ maxAdvanceDays: 10 });
+    const r = await createPublicRecurringBookings(host, freshIp(), body(court.id, `${D}T19:00`, { frequency: "WEEKLY", repeats: 2 }), at("2031-04-08T08:00"));
+    expect(r.count).toBe(1);
+    expect(r.skipped).toEqual([
+      { date: "2031-04-21", month: "2031-04", reason: "TOO_FAR" },
+      { date: "2031-04-28", month: "2031-04", reason: "TOO_FAR" },
     ]);
   });
 

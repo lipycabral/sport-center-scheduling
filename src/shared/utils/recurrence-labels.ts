@@ -8,7 +8,7 @@ export const SKIP_LABEL: Record<string, string> = {
   OUTSIDE_HOURS: "fora do horário de funcionamento",
   COURT_INACTIVE: "quadra inativa",
   TOO_SOON: "antecedência mínima não respeitada",
-  TOO_FAR: "além do limite de dias futuros",
+  TOO_FAR: "além do prazo máximo para reservar",
   DURATION: "duração não permitida",
   LIMIT: "limite de reservas ativas atingido",
 };

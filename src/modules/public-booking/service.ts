@@ -96,7 +96,7 @@ async function placePublicBooking(p: Public, phone: string, data: PublicBookingD
 
       const slot = computeSlots(engine, localDateOf(data.startAt, p.timezone)).find((s) => s.startAt.getTime() === data.startAt.getTime());
       if (!slot) throw validationError([{ path: ["startAt"], message: "INVALID_SLOT" }]);
-      if (slot.status !== "AVAILABLE") throw conflict("Time slot is no longer available");
+      if (slot.status !== "AVAILABLE") throw conflict("Time slot is no longer available", { slotStatus: slot.status });
       if (checkWindow(engine, slot.startAt, slot.endAt)) throw conflict("Time slot is no longer available");
 
       const existing = await tx.customer.findFirst({ where: { phoneNormalized: phone }, select: { id: true } });
@@ -156,7 +156,9 @@ function publicSkipReason(err: unknown): string | null {
   if (!(err instanceof AppError)) return null;
   if (err.status === 422) return "CLOSED";
   if (err.status !== 409) return null;
-  return err.message.includes("limit") ? "LIMIT" : "CONFLICT";
+  if (err.message.includes("limit")) return "LIMIT";
+  const status = (err.details as { slotStatus?: string } | undefined)?.slotStatus;
+  return status && ["TOO_SOON", "TOO_FAR", "PAST", "BLOCKED"].includes(status) ? status : "CONFLICT";
 }
 
 // The first date must succeed; later dates are tried one by one and the phone limit of active bookings still applies to the whole series.
