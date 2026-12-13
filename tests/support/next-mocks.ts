@@ -29,6 +29,7 @@ vi.mock("next/navigation", () => ({
     throw new NotFound();
   },
   usePathname: () => "/dashboard",
+  useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: () => undefined }),
 }));
 

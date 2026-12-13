@@ -35,8 +35,9 @@ export async function createPublicBookingAction(form: FormData) {
     }
   } catch (err) {
     if (!(err instanceof AppError)) throw err;
-    const back = new URLSearchParams({ courtId, date, startAt, error: err.code });
-    target = err.code === "CONFLICT" ? `/book?${new URLSearchParams({ courtId, date, error: "CONFLICT" })}` : `/book?${back}`;
+    const again = { ...(text(form, "recurrence") ? { recurrence: text(form, "recurrence"), repeats: text(form, "repeats") } : {}) };
+    const back = new URLSearchParams({ courtId, date, startAt, error: err.code, ...again });
+    target = err.code === "CONFLICT" ? `/book?${new URLSearchParams({ courtId, date, error: "CONFLICT", ...again })}` : `/book?${back}`;
   }
   redirect(target);
 }

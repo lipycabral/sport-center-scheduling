@@ -50,13 +50,16 @@ test("a visitor books a weekly recurrence and reaches each booking from the seri
   await page.getByRole("link", { name: /Quadra Pública/ }).click();
   await page.fill('input[name="date"]', date);
   await page.getByRole("button", { name: "Ver horários" }).click();
+  await expect(page).toHaveURL(new RegExp(`date=${date}`));
+  await page.getByLabel("Repetir").selectOption("WEEKLY");
+  await page.getByLabel("Quantas vezes além da primeira").selectOption("2");
+  await expect(page.getByText(/por mais 2 semanas \(3 reservas no total\)/)).toBeVisible();
   await page.getByRole("link", { name: /^11:00/ }).click();
 
+  await expect(page.getByText(/Reserva recorrente\./)).toBeVisible();
+  await expect(page.getByText(/às 11:00, por mais 2 semanas/)).toBeVisible();
   await page.fill('input[name="name"]', "Visitante Fixo");
   await page.fill('input[name="phone"]', phone);
-  await page.selectOption('select[name="recurrence"]', "WEEKLY");
-  await page.fill('input[name="repeats"]', "2");
-  await expect(page.getByText(/por mais 2 semanas \(3 reservas no total\)/)).toBeVisible();
   await page.check('input[name="consent"]');
   await page.getByRole("button", { name: "Confirmar reserva" }).click();
 

@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
-type Props = { courtId: string; date: string; today: string; prev: string | null; next: string; children: ReactNode };
+type Props = { courtId: string; date: string; today: string; prev: string | null; next: string; extra?: string; children: ReactNode };
 
-export function DayPicker({ courtId, date, today, prev, next, children }: Props) {
+export function DayPicker({ courtId, date, today, prev, next, extra = "", children }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [target, setTarget] = useState<string | null>(null);
@@ -15,7 +15,7 @@ export function DayPicker({ courtId, date, today, prev, next, children }: Props)
   const go = (to: string) => {
     if (!to) return;
     setTarget(to);
-    start(() => router.push(`/book?${new URLSearchParams({ courtId, date: to })}`));
+    start(() => router.push(`/book?${new URLSearchParams({ courtId, date: to })}${extra}`));
   };
   const busy = (to: string | null) => pending && target === to;
   const spin = <Loader2 className="size-4 animate-spin" aria-hidden />;

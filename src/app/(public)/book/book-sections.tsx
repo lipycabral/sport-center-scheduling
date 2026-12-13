@@ -1,6 +1,7 @@
 import { PendingLink } from "@/components/pending-link";
-import { RecurrenceFields } from "@/components/recurrence-fields";
 import { PUBLIC_MAX_REPEATS } from "@/modules/public-booking/limits";
+import { recurrenceQuery, recurrenceSummary, type Recurrence } from "@/shared/utils/recurrence-labels";
+import { RecurrencePicker } from "./recurrence-picker";
 import type { getPublicInfo, getPublicSlots } from "@/modules/public-booking/service";
 import { brl } from "@/shared/utils/money";
 import { addDays } from "@/shared/utils/time";
@@ -75,18 +76,19 @@ export function CourtList({ info }: { info: Info }) {
   );
 }
 
-export function SlotPicker({ court, slots, date, today, color, time }: { court: Court; slots: Slots; date: string; today: string; color: string; time: Time }) {
+export function SlotPicker({ court, slots, date, today, color, time, recurrence }: { court: Court; slots: Slots; date: string; today: string; color: string; time: Time; recurrence: Recurrence | null }) {
   return (
     <section className="flex flex-col gap-3">
       <Steps current={2} color={color} />
       <h2 className="text-2xl font-bold">Escolha dia e horário</h2>
       <p className="text-sm font-medium text-muted-foreground">{court.name}</p>
-      <DayPicker key={date} courtId={court.id} date={date} today={today} prev={date > today ? addDays(date, -1) : null} next={addDays(date, 1)}>
+      <RecurrencePicker date={date} value={recurrence} max={PUBLIC_MAX_REPEATS} />
+      <DayPicker key={date} courtId={court.id} date={date} today={today} extra={recurrenceQuery(recurrence)} prev={date > today ? addDays(date, -1) : null} next={addDays(date, 1)}>
       {slots.filter((s) => s.status === "AVAILABLE").length === 0 && <div className="empty"><strong>Sem horários livres neste dia</strong><span className="text-sm">Tente outro dia.</span></div>}
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {slots.filter((s) => s.status === "AVAILABLE").map((s) => (
           <li key={s.startAt.toISOString()}>
-            <PendingLink href={`/book?courtId=${court.id}&date=${date}&startAt=${encodeURIComponent(s.startAt.toISOString())}`} className="chip block !rounded-lg text-center" style={{ borderColor: color }}>
+            <PendingLink href={`/book?courtId=${court.id}&date=${date}&startAt=${encodeURIComponent(s.startAt.toISOString())}${recurrenceQuery(recurrence)}`} className="chip block !rounded-lg text-center" style={{ borderColor: color }}>
               <strong className="block text-base">{time(s.startAt)}</strong>
               <span className="text-xs font-medium text-muted-foreground">{brl(s.price)}</span>
             </PendingLink>
@@ -99,7 +101,7 @@ export function SlotPicker({ court, slots, date, today, color, time }: { court: 
   );
 }
 
-export function DetailsForm({ info, court, chosen, date, color, time }: { info: Info; court: Court; chosen: Slots[number]; date: string; color: string; time: Time }) {
+export function DetailsForm({ info, court, chosen, date, color, time, recurrence }: { info: Info; court: Court; chosen: Slots[number]; date: string; color: string; time: Time; recurrence: Recurrence | null }) {
   return (
     <section className="flex flex-col gap-3">
       <Steps current={3} color={color} />
@@ -118,7 +120,13 @@ export function DetailsForm({ info, court, chosen, date, color, time }: { info: 
         <label className="flex flex-col gap-1 text-sm font-medium">E-mail (opcional)
           <input name="email" type="email" autoComplete="email" className={field} />
         </label>
-        <RecurrenceFields fixed={{ date, time: time(chosen.startAt) }} max={PUBLIC_MAX_REPEATS} />
+        {recurrence && (
+          <>
+            <input type="hidden" name="recurrence" value={recurrence.frequency} />
+            <input type="hidden" name="repeats" value={recurrence.repeats} />
+            <p className="rounded-xl bg-muted p-3 text-sm"><strong>Reserva recorrente.</strong> {recurrenceSummary(recurrence.frequency, recurrence.repeats, date, time(chosen.startAt))}</p>
+          </>
+        )}
         {info.settings.cancellationPolicy && (
           <p className="rounded-xl bg-muted p-3 text-xs">Cancelamento: {info.settings.cancellationPolicy} Aviso mínimo: {info.settings.cancellationNoticeHours} h.</p>
         )}
@@ -130,7 +138,7 @@ export function DetailsForm({ info, court, chosen, date, color, time }: { info: 
           Concordo com o uso dos meus dados para esta reserva.
         </label>
         <SubmitButton size="lg" className="self-start px-8 font-bold text-white hover:opacity-90" style={{ backgroundColor: color }} pendingText="Confirmando reserva...">Confirmar reserva</SubmitButton>
-        <PendingLink href={`/book?courtId=${court.id}&date=${date}`} className="text-sm font-medium text-primary hover:underline">‹ Voltar aos horários</PendingLink>
+        <PendingLink href={`/book?courtId=${court.id}&date=${date}${recurrenceQuery(recurrence)}`} className="text-sm font-medium text-primary hover:underline">‹ Voltar aos horários</PendingLink>
       </form>
     </section>
   );

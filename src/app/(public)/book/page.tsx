@@ -2,6 +2,8 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { AppError } from "@/shared/errors/app-error";
 import { getPublicInfo, getPublicSlots } from "@/modules/public-booking/service";
+import { PUBLIC_MAX_REPEATS } from "@/modules/public-booking/limits";
+import { parseRecurrence, type Recurrence } from "@/shared/utils/recurrence-labels";
 import { isLocalDate, localDateOf } from "@/shared/utils/time";
 import { CourtList, DetailsForm, Header, SlotPicker } from "./book-sections";
 import { Toast } from "@/components/toast";
@@ -38,7 +40,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
   const court = info.courts.find((c) => c.id === q.courtId);
   const slots = court ? (await getPublicSlots(host, court.id, date)).slots : [];
   const color = info.settings.primaryColor;
-  const view = { info, court, slots, date, today, color, time: timeFormatter(tz), chosen: chosenSlot(court, slots, q.startAt) };
+  const view = { info, court, slots, date, today, color, time: timeFormatter(tz), chosen: chosenSlot(court, slots, q.startAt), recurrence: parseRecurrence(q, PUBLIC_MAX_REPEATS) };
 
   return (
     <main className="min-h-screen bg-white">
@@ -52,13 +54,13 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
 }
 
 type Slots = Awaited<ReturnType<typeof getPublicSlots>>["slots"];
-type StepProps = { info: Info; court: Info["courts"][number] | undefined; slots: Slots; chosen: Slots[number] | undefined; date: string; today: string; color: string; time: (d: Date) => string };
+type StepProps = { info: Info; court: Info["courts"][number] | undefined; slots: Slots; chosen: Slots[number] | undefined; date: string; today: string; color: string; time: (d: Date) => string; recurrence: Recurrence | null };
 
 const chosenSlot = (court: StepProps["court"], slots: Slots, startAt: string | undefined) =>
   court && startAt ? slots.find((s) => s.startAt.toISOString() === startAt && s.status === "AVAILABLE") : undefined;
 
-function Step({ info, court, slots, chosen, date, today, color, time }: StepProps) {
+function Step({ info, court, slots, chosen, date, today, color, time, recurrence }: StepProps) {
   if (!court) return <CourtList info={info} />;
-  if (!chosen) return <SlotPicker court={court} slots={slots} date={date} today={today} color={color} time={time} />;
-  return <DetailsForm info={info} court={court} chosen={chosen} date={date} color={color} time={time} />;
+  if (!chosen) return <SlotPicker court={court} slots={slots} date={date} today={today} color={color} time={time} recurrence={recurrence} />;
+  return <DetailsForm info={info} court={court} chosen={chosen} date={date} color={color} time={time} recurrence={recurrence} />;
 }
