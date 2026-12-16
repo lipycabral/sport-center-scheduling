@@ -17,7 +17,9 @@ export async function createBookingAction(form: FormData) {
     durationMinutes: text(form, "durationMinutes"),
     totalAmount: text(form, "totalAmount") || undefined,
     notes: text(form, "notes"),
-    customer: { name: text(form, "customerName"), phone: text(form, "customerPhone"), email: text(form, "customerEmail") },
+    ...(text(form, "customerId")
+      ? { customerId: text(form, "customerId") }
+      : { customer: { name: text(form, "customerName"), phone: text(form, "customerPhone"), email: text(form, "customerEmail") } }),
   });
   const frequency = text(form, "recurrence");
   const failed = (err: { code: string }) => `/bookings/new?error=${err.code}`;

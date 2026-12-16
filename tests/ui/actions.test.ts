@@ -22,6 +22,7 @@ describe("booking actions", () => {
     const id = created.split("?")[0].split("/")[2];
 
     expect(await redirectOf(createBookingAction(form({ courtId: x.court.id, date: DAY, time: "15:00", durationMinutes: "60", customerName: "Bia Lima", customerPhone: phone() })))).toBe("/bookings/new?error=CONFLICT");
+    expect(await redirectOf(createBookingAction(form({ courtId: x.court.id, date: DAY, time: "17:00", durationMinutes: "120", customerId: x.customer.id })))).toMatch(/^\/bookings\/[0-9a-f-]{36}\?ok=created$/);
     expect(await redirectOf(updateBookingAction(form({ id, courtId: x.court.id, date: DAY, time: "16:00", durationMinutes: "60", notes: "ok", totalAmount: "" })))).toBe(`/bookings/${id}?ok=updated`);
     expect(await redirectOf(updateBookingAction(form({ id, courtId: x.court.id, date: DAY, time: "09:00", durationMinutes: "60" })))).toBe(`/bookings/${id}?error=CONFLICT`);
     expect(await redirectOf(setStatusAction(form({ id, status: "COMPLETED" })))).toBe(`/bookings/${id}?error=CONFLICT`);
