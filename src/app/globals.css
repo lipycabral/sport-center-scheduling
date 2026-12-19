@@ -282,6 +282,8 @@
   .toast-success { background: oklch(0.97 0.03 155); color: oklch(0.34 0.09 155); border-color: oklch(0.88 0.06 155); }
   @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
   @keyframes toast-out { to { opacity: 0; visibility: hidden; } }
+  dialog.modal { margin: auto; width: min(36rem, calc(100vw - 1.5rem)); max-height: calc(100vh - 2rem); overflow-y: auto; border: 0; border-radius: 1.25rem; padding: 1.5rem; box-shadow: 0 30px 80px -20px rgb(16 24 40 / 0.5); }
+  dialog.modal::backdrop { background: rgb(16 24 40 / 0.45); }
   dialog.confirm { margin: auto; max-width: min(26rem, calc(100vw - 2rem)); border: 0; border-radius: 1.25rem; padding: 1.5rem; box-shadow: 0 30px 80px -20px rgb(16 24 40 / 0.5); }
   dialog.confirm::backdrop { background: rgb(16 24 40 / 0.45); }
   dialog.confirm p { font-size: 1rem; font-weight: 600; line-height: 1.45; }

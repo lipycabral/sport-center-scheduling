@@ -41,8 +41,8 @@ describe("getCalendar", () => {
     const b = await book(a.id, "2031-06-10T09:00");
     await book(a.id, "2031-06-10T11:00");
     await cancelBooking(s.write("bookings.cancel"), b.id, { reason: "teste" });
-    expect((await getCalendar(view, { date: "2031-06-10" })).columns[0].items).toHaveLength(1);
-    const cancelled = await getCalendar(view, { date: "2031-06-10", status: "CANCELLED" });
+    expect((await getCalendar(view, { view: "day", date: "2031-06-10" })).columns[0].items).toHaveLength(1);
+    const cancelled = await getCalendar(view, { view: "day", date: "2031-06-10", status: "CANCELLED" });
     expect(cancelled.columns[0].items.map((i) => i.status)).toEqual(["CANCELLED"]);
   });
 
@@ -51,9 +51,21 @@ describe("getCalendar", () => {
     await book(b.id, "2031-06-11T09:00");
     const cal = await getCalendar(view, { view: "week", date: "2031-06-10" });
     expect(cal.court?.id).toBe(a.id);
-    expect(cal.columns.map((c) => c.date)).toEqual(["2031-06-08", "2031-06-09", "2031-06-10", "2031-06-11", "2031-06-12", "2031-06-13", "2031-06-14"]);
+    expect(cal.columns.map((c) => c.date)).toEqual(["2031-06-09", "2031-06-10", "2031-06-11", "2031-06-12", "2031-06-13", "2031-06-14", "2031-06-15"]);
     const beta = await getCalendar(view, { view: "week", date: "2031-06-10", courtId: b.id });
-    expect(beta.columns[3].items).toHaveLength(1);
+    expect(beta.columns[2].items).toHaveLength(1);
+    const sunday = await getCalendar(view, { view: "week", date: "2031-06-15" });
+    expect(sunday.first).toBe("2031-06-09");
+  });
+
+  it("opens on the week of the court created first when no view or court is given", async () => {
+    const { a, b, view } = await setup();
+    const cal = await getCalendar(view, { date: "2031-06-10" });
+    expect(cal.view).toBe("week");
+    expect(cal.court?.id).toBe(a.id);
+    await prisma.court.update({ where: { id: b.id }, data: { createdAt: new Date("2020-01-01") } });
+    expect((await getCalendar(view, { date: "2031-06-10" })).court?.id).toBe(b.id);
+    expect(cal.columns).toHaveLength(7);
   });
 
   it("month view aggregates per day in one pass", async () => {
@@ -71,7 +83,7 @@ describe("getCalendar", () => {
     const mine = await setup();
     const other = await setup();
     await other.book(other.a.id, "2031-06-10T09:00");
-    const cal = await getCalendar(mine.view, { date: "2031-06-10" });
+    const cal = await getCalendar(mine.view, { view: "day", date: "2031-06-10" });
     expect(cal.columns.flatMap((c) => c.items)).toHaveLength(0);
     await expect(getCalendar(mine.view, { courtId: other.a.id })).rejects.toMatchObject({ status: 404 });
     await expect(getCalendar(mine.view, { date: "nope" })).rejects.toMatchObject({ status: 422 });

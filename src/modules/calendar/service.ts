@@ -6,7 +6,7 @@ import { addDays, isLocalDate, localDateOf, localMinuteToUtc, weekdayOf } from "
 import { dayStats, type CalendarColumn, type CalendarItem } from "./grid";
 
 const querySchema = z.object({
-  view: z.enum(["day", "week", "month"]).default("day"),
+  view: z.enum(["day", "week", "month"]).default("week"),
   date: z.string().refine(isLocalDate, "Invalid date").optional(),
   courtId: z.string().uuid().optional(),
   status: z.enum(["CONFIRMED", "COMPLETED", "NO_SHOW", "CANCELLED"]).optional(),
@@ -14,7 +14,7 @@ const querySchema = z.object({
 
 export type CalendarQuery = z.infer<typeof querySchema>;
 
-const startOfWeek = (date: string) => addDays(date, -weekdayOf(date));
+const startOfWeek = (date: string) => addDays(date, -((weekdayOf(date) + 6) % 7));
 const startOfMonth = (date: string) => `${date.slice(0, 7)}-01`;
 function endOfMonth(date: string) {
   const [y, m] = date.split("-").map(Number);
@@ -83,6 +83,8 @@ async function loadRange(ctx: TenantContext, courtIds: string[], from: Date, to:
   ]);
 }
 
+const oldest = <T extends { createdAt: Date }>(courts: T[]) => [...courts].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())[0];
+
 const daysFrom = (first: string, count: number) => Array.from({ length: count }, (_, i) => addDays(first, i));
 
 async function loadCourts(ctx: TenantContext, courtId: string | undefined) {
@@ -108,7 +110,7 @@ export async function getCalendar(ctx: TenantContext, input: unknown, now = new 
   const noDays: { date: string; stats: DayStats }[] = [];
 
   if (q.view === "day") return { ...base, court: null, columns: scope.map((c) => column(c, date, c.name)), days: noDays };
-  if (q.view === "week") return weekView(base, court ?? courts[0], first, column, noDays);
+  if (q.view === "week") return weekView(base, court ?? oldest(courts), first, column, noDays);
   return monthView(base, court, scope, first, last, column);
 }
 

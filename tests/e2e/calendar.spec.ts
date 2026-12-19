@@ -22,19 +22,21 @@ test("owner books from a free calendar cell and sees it in day, week and month v
   await page.getByRole("button", { name: "Criar quadra" }).click();
   await expect(page.getByText("Quadra criada.")).toBeVisible();
 
-  await page.goto(`/calendar?date=${date}`);
-  await page.getByRole("link", { name: `Reservar ${court} 09:00` }).click();
-  await expect(page.locator('input[name="time"]')).toHaveValue("09:00");
-  await expect(page.locator('input[name="date"]')).toHaveValue(date);
-  await page.fill('input[name="customerName"]', "Paula Calendário");
-  await page.fill('input[name="customerPhone"]', phone);
-  await page.getByRole("button", { name: "Criar reserva" }).click();
+  await page.goto(`/calendar?view=day&date=${date}`);
+  await page.getByRole("button", { name: `Reservar ${court} 09:00` }).click();
+  const dialog = page.locator("dialog[data-booking-dialog]");
+  await expect(dialog.locator('input[name="time"]')).toHaveValue("09:00");
+  await expect(dialog.locator('input[name="date"]')).toHaveValue(date);
+  await dialog.getByRole("button", { name: "Cadastrar novo cliente" }).click();
+  await dialog.locator('input[name="customerName"]').fill("Paula Calendário");
+  await dialog.locator('input[name="customerPhone"]').fill(phone);
+  await dialog.getByRole("button", { name: "Criar reserva" }).click();
   await expect(page.getByText("Reserva criada.")).toBeVisible();
 
-  await page.goto(`/calendar?date=${date}`);
+  await page.goto(`/calendar?view=day&date=${date}`);
   await expect(page.getByRole("link", { name: /09:00 Paula Calendário/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: `Reservar ${court} 09:00` })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: `Reservar ${court} 10:00` })).toBeVisible();
+  await expect(page.getByRole("button", { name: `Reservar ${court} 09:00` })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: `Reservar ${court} 10:00` })).toBeVisible();
 
   await page.getByRole("link", { name: "Semana" }).click();
   await expect(page.getByRole("link", { name: /09:00 Paula Calendário/ }).first()).toBeVisible();

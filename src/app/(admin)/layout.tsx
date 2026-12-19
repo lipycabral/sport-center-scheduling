@@ -38,6 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           {children}
         </div>
       </main>
+      <script src="/booking-picker.js" defer />
     </div>
   );
 }

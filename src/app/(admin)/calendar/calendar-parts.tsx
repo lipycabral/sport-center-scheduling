@@ -2,7 +2,7 @@ import { GetForm } from "@/components/get-form";
 import { PendingLink } from "@/components/pending-link";
 import type { buildGrid } from "@/modules/calendar/grid";
 import type { getCalendar } from "@/modules/calendar/service";
-import { minutesToTime } from "@/shared/utils/time";
+import { minutesToTime, weekdayOf } from "@/shared/utils/time";
 import { STATUS_LABEL } from "../bookings/error-messages";
 import { SubmitButton } from "@/components/submit-button";
 
@@ -15,6 +15,7 @@ const STATUS_STYLE: Record<string, string> = {
   CANCELLED: "bg-red-50 border-l-4 border-l-red-400 text-red-900 line-through",
 };
 const field = "";
+const WEEKDAY = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 export const brDate = (d: string) => d.split("-").reverse().join("/");
 
 export type Cal = Awaited<ReturnType<typeof getCalendar>>;
@@ -50,13 +51,13 @@ export function Filters({ cal, q }: { cal: Cal; q: Query }) {
       <input type="hidden" name="view" value={cal.view} />
       <input type="hidden" name="date" value={cal.date} />
       <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">Quadra
-        <select name="courtId" defaultValue={q.courtId ?? ""} className={field}>
+        <select key={q.courtId ?? ""} name="courtId" defaultValue={q.courtId ?? ""} className={field}>
           {cal.view !== "week" && <option value="">Todas</option>}
           {cal.courts.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}
         </select>
       </label>
       <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">Status
-        <select name="status" defaultValue={q.status ?? ""} className={field}>
+        <select key={q.status ?? ""} name="status" defaultValue={q.status ?? ""} className={field}>
           <option value="">Ativas</option>
           {Object.entries(STATUS_LABEL).map(([v, l]) => (<option key={v} value={v}>{l}</option>))}
         </select>
@@ -83,7 +84,7 @@ export function MonthGrid({ cal, href }: { cal: Cal; href: Href }) {
 
 function ColumnHead({ cal, column, href }: { cal: Cal; column: Cal["columns"][number]; href: Href }) {
   const target = cal.view === "week" ? href({ view: "day", date: column.date }) : `/courts/${column.courtId}`;
-  const text = cal.view === "week" ? brDate(column.date).slice(0, 5) : column.label;
+  const text = cal.view === "week" ? `${WEEKDAY[weekdayOf(column.date)]} ${brDate(column.date).slice(0, 5)}` : column.label;
   return (
     <th className="border bg-secondary/50 p-2 text-center">
       <PendingLink href={target} className="block truncate hover:text-primary" title={column.label}>{text}</PendingLink>
@@ -92,10 +93,11 @@ function ColumnHead({ cal, column, href }: { cal: Cal; column: Cal["columns"][nu
 }
 
 function FreeCell({ column, startMin, canCreate }: { column: Cal["columns"][number]; startMin: number; canCreate: boolean }) {
-  const link = `/bookings/new?${new URLSearchParams({ courtId: column.courtId, date: column.date, time: minutesToTime(startMin) })}`;
   return (
     <td className="border p-0">
-      {canCreate ? <PendingLink href={link} className="block h-full min-h-8 w-full hover:bg-primary/10" aria-label={`Reservar ${column.label} ${minutesToTime(startMin)}`} /> : null}
+      {canCreate ? (
+        <button type="button" data-new-booking data-court={column.courtId} data-date={column.date} data-time={minutesToTime(startMin)} className="block h-full min-h-8 w-full hover:bg-primary/10" aria-label={`Reservar ${column.label} ${minutesToTime(startMin)}`} />
+      ) : null}
     </td>
   );
 }

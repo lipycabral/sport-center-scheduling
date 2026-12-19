@@ -22,7 +22,7 @@ export async function createBookingAction(form: FormData) {
       : { customer: { name: text(form, "customerName"), phone: text(form, "customerPhone"), email: text(form, "customerEmail") } }),
   });
   const frequency = text(form, "recurrence");
-  const failed = (err: { code: string }) => `/bookings/new?error=${err.code}`;
+  const failed = (err: { code: string }) => `/calendar?view=week&error=${err.code}`;
 
   if (frequency === "WEEKLY" || frequency === "MONTHLY") {
     await runAction(

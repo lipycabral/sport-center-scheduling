@@ -40,7 +40,10 @@ describe("admin pages", () => {
     expect(await render(BookingPage({ params: idParams(x.booking.id), searchParams: search() }))).toContain("Ana Souza");
     expect(await render(BookingPage({ params: idParams(x.booking.id), searchParams: search({ ok: "updated", error: "CONFLICT" }) }))).toBeTruthy();
     expect(await render(BookingPage({ params: idParams(x.past.id), searchParams: search() }))).toBeTruthy();
-    expect(await render(NewBookingPage({ searchParams: search({ courtId: x.court.id, date: DAY, time: "14:00", error: "CONFLICT" }) }))).toContain("14:00");
+    await expect(NewBookingPage({ searchParams: search({ courtId: x.court.id, date: DAY, time: "14:00" }) })).rejects.toThrow(/^REDIRECT:\/calendar\?view=week/);
+    const week = await calendar({ date: DAY, view: "week", courtId: x.court.id, time: "14:00", error: "CONFLICT" });
+    expect(week).toContain("data-booking-dialog");
+    expect(week).toContain("data-new-booking");
 
     expect(await render(CourtsPage({ searchParams: search() }))).toContain("Quadra Alfa");
     expect(await render(CourtsPage({ searchParams: search({ ok: "deleted" }) }))).toBeTruthy();
@@ -97,7 +100,6 @@ describe("admin pages for limited roles and empty tenants", () => {
     () => BookingsPage({ searchParams: search({ q: "zzz-nobody", page: "9" }) }),
     () => BookingPage({ params: idParams(x.booking.id), searchParams: search() }),
     () => BookingPage({ params: idParams(x.past.id), searchParams: search({ error: "FORBIDDEN" }) }),
-    () => NewBookingPage({ searchParams: search() }),
     () => CourtsPage({ searchParams: search() }),
     () => NewCourtPage({ searchParams: search() }),
     () => CourtPage({ params: idParams(x.court.id), searchParams: search() }),
